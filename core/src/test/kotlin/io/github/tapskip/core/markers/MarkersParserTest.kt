@@ -68,7 +68,7 @@ class MarkersParserTest {
             parseValid(
                 file(
                     skipButton =
-                        """{ "text": { "match": "equals", "values": ["  Passer L'ANNONCE "] } }""",
+                        """{ "text": { "match": "equals", "values": ["  Passer\u00A0L'ANNONCE "] } }""",
                 ),
             )
 

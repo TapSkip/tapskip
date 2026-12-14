@@ -26,21 +26,27 @@ standard Kotlin et de la bibliothèque JSON (§9).
 ### 1.3 Principe : le cœur décide, Android exécute
 
 `core` ne voit jamais d'objet Android. Le service traduit l'écran en un instantané de données
-(`ScreenSnapshot`), le passe à la machine à états, et exécute la liste d'actions qu'elle renvoie.
-L'horloge et le générateur aléatoire sont injectés : en test, tout est déterministe.
+(`ScreenSnapshot`), le passe à la machine à états, et exécute la décision qu'elle renvoie : une
+liste d'actions, et l'heure du prochain scan. L'horloge et le générateur aléatoire sont injectés :
+en test, tout est déterministe.
 
 ```text
-AccessibilityEvent ─► app : scan de l'arborescence ─► ScreenSnapshot
-                                                          │
-                                                          ▼
-                                     core : AdStateMachine.onSnapshot(snapshot, now)
-                                                          │
-                                                          ▼
-                     List<Action> : ScheduleTap, CancelTap, Mute, Unmute, RecordSkip, RecordMuted
-                                                          │
-                                                          ▼
-                           app : dispatchGesture, AudioManager, DataStore, Handler
+AccessibilityEvent ou réveil ─► app : scan de l'arborescence ─► ScreenSnapshot
+                                                                    │
+                                                                    ▼
+                                    core : AdStateMachine.onSnapshot(snapshot, now)
+                                                                    │
+                                                                    ▼
+             Decision : actions (Tap, Mute, Unmute, RecordSkip, RecordMuted) + wakeUpAtMs
+                                                                    │
+                                                                    ▼
+                      app : dispatchGesture, AudioManager, DataStore, un minuteur Handler
 ```
+
+L'appli garde un seul minuteur, réglé sur `wakeUpAtMs` à chaque décision (`null` l'annule). Quand
+il se déclenche, l'appli scanne l'écran et passe l'instantané à la machine, même sans événement.
+Toutes les règles de temps du §4 vivent donc dans `core`. La pause et les changements de réglages
+sont aussi des entrées (`onPausedChanged`, `onSettingsChanged`) et renvoient une décision.
 
 ## 2. Repères (`markers.json`)
 
@@ -227,10 +233,10 @@ valeur plutôt qu'une valeur fausse. Aucune règle de lecture ne vient du fichie
 ### 3.3 Surveillance hors événements
 
 Le filtre `packageNames` prive le service des événements des autres applis : il ne voit pas
-toujours YouTube partir. Pendant une publicité (son coupé ou appui planifié), un minuteur relit
-la liste des fenêtres chaque seconde et produit un instantané `youTubeForeground = false` si
-YouTube n'est plus au premier plan (autre appli, écran d'accueil, image dans l'image). Le minuteur
-s'arrête dès que la machine revient à `Video` ou `OutsideYouTube`.
+toujours YouTube partir. Pendant une publicité, la machine demande un scan au moins chaque
+seconde (`wakeUpAtMs`, §1.3) ; chaque scan relit la liste des fenêtres et produit un instantané
+`youTubeForeground = false` si YouTube n'est plus au premier plan (autre appli, écran d'accueil,
+image dans l'image). Hors publicité, la machine ne demande aucun réveil.
 
 ## 4. Machine à états
 
@@ -244,6 +250,9 @@ stateDiagram-v2
     Ad --> TapScheduled : skipButton immobile sur 2 scans
     TapScheduled --> TapSent : délai écoulé, bouton inchangé
     TapScheduled --> TapScheduled : bouton déplacé (nouvelle tentative)
+    TapScheduled --> GaveUp : bouton déplacé, tentative 2 faite
+    TapScheduled --> Ad : bouton absent à l'échéance
+    TapSent --> Ad : bouton disparu (passage enregistré)
     TapSent --> TapScheduled : bouton encore là après 1 s, tentative 2
     TapSent --> GaveUp : bouton encore là après 1 s, tentative 2 faite
     GaveUp --> Video : fin de publicité
@@ -274,18 +283,31 @@ replace la machine.
 - **Type de publicité :** YouTube n'annonce pas à l'avance si une publicité sera désactivable ;
   le bouton apparaît après un temps variable. La machine ne classe donc pas les publicités : elle
   reste en `Ad` jusqu'au bouton ou jusqu'à la fin.
+- **Réveils :** pendant une publicité, la machine demande un scan à la plus proche de ces
+  heures : la fin de la publicité (500 ms après le dernier signe), le contrôle du bouton immobile,
+  l'appui, la vérification après un appui, et dans tous les cas une seconde plus tard (§3.3). Une
+  heure déjà passée qui attend une autre condition (comme un signe de publicité à l'échéance) est
+  laissée au scan de chaque seconde.
 - **Bouton immobile :** le bouton peut apparaître avec une animation. La machine ne passe en
   `TapScheduled` que lorsque deux scans successifs donnent le même rectangle. À la première
-  apparition, l'appli programme un scan de contrôle 150 ms plus tard, sans attendre un nouvel
-  événement. Ce temps d'attente compte dans le délai tiré : l'appui reste dans la plage réglée.
-- **Appui :** au passage en `TapScheduled`, la machine tire le délai (§5.1) et renvoie
-  `ScheduleTap(at, point, durationMs)`. À l'échéance, l'appli refait un scan : bouton absent → retour
-  à l'état d'avant ; bouton déplacé → la tentative compte et une nouvelle est planifiée avec un
-  nouveau délai ; sinon geste.
+  apparition, elle demande un scan de contrôle 150 ms plus tard, sans attendre un nouvel
+  événement. Ce temps d'attente compte dans le délai tiré : l'appui est dû à la première
+  apparition du bouton plus le délai, il reste donc dans la plage réglée. Si l'immobilité a pris
+  plus longtemps que le délai, l'appui a lieu aussitôt.
+- **Appui :** au passage en `TapScheduled`, la machine tire le délai et le geste (§5) et demande un
+  scan à l'échéance. À ce scan : bouton absent → retour à `Ad` ; bouton déplacé → la tentative
+  compte et une nouvelle est planifiée avec un nouveau délai à partir de maintenant ; sinon elle
+  renvoie `Tap(action, bounds)` et passe en `TapSent`.
+- **Après un appui :** bouton disparu → `RecordSkip` (§4.4) et retour à `Ad`, où la fin de la
+  publicité est attendue ; bouton encore là 1 s après l'appui → nouvelle tentative, ou `GaveUp`
+  après la seconde.
 - **Tentatives :** au plus 2 par publicité. Une tentative est un geste ou, si
-  `dispatchGesture` renvoie `false` ou appelle `onCancelled`, un `ACTION_CLICK` sur le nœud.
-- **Jamais d'appui hors publicité :** `ScheduleTap` n'est émis que si `adActive` est vrai dans
-  l'instantané courant, et la vérification est refaite à l'échéance.
+  `dispatchGesture` renvoie `false` ou appelle `onCancelled`, un `ACTION_CLICK` sur le nœud : ce
+  repli est fait par l'appli dans la même tentative. Un passage réussi remet les tentatives à
+  zéro : la publicité suivante de la même période (publicités enchaînées) a droit aux siennes.
+- **Jamais d'appui hors publicité :** un appui n'est planifié que si `adActive` est vrai dans
+  l'instantané courant, et `Tap` n'est renvoyé que s'il l'est encore dans l'instantané pris à
+  l'échéance ; sinon la machine attend le signe de publicité ou la fin de la publicité.
 
 ### 4.3 Coupure du son (F3)
 
@@ -295,7 +317,10 @@ La coupure se décide d'après l'état et les réglages :
 - à l'entrée en `Ad` : couper ;
 - le son reste coupé jusqu'à la fin de la publicité (retour à `Video` ou `OutsideYouTube`), y
   compris pendant l'appui sur « Ignorer ». Entre deux publicités enchaînées, il n'est pas rétabli
-  (§4.2, fin de publicité).
+  (§4.2, fin de publicité) ;
+- désactiver l'option pendant une publicité rétablit le son aussitôt ; l'activer le coupe
+  aussitôt ;
+- la mise en pause ou le départ de YouTube pendant une publicité rétablit le son.
 
 Exécution dans `app` (`MuteController`) :
 
@@ -313,8 +338,11 @@ Exécution dans `app` (`MuteController`) :
 
 - `RecordSkip(savedMs)` à la disparition du bouton après un appui : `savedMs = remainingMs` lu
   au moment de l'appui, ou 10 000 ms s'il était absent.
-- `RecordMuted` à la fin d'une publicité dont le son a été coupé et qui s'est terminée sans
-  appui : une publicité sans bouton « Ignorer » passée en silence.
+- `RecordMuted` à la fin d'une période de publicité dont le son a été coupé par TapSkip et sans
+  passage réussi : une publicité sans bouton « Ignorer », ou dont le bouton n'a pas pu être
+  touché, passée en silence.
+- Rien n'est enregistré quand YouTube quitte le premier plan ou que le service est mis en pause
+  pendant une publicité.
 - Les compteurs sont des entiers dans DataStore ; aucune donnée d'écran n'y est jointe.
 
 ## 5. Algorithmes

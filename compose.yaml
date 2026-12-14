@@ -1,10 +1,13 @@
 services:
   build:
     build: .
+    # Fixed name, so that CI can build the image beforehand and compose reuses it.
+    image: tapskip-build
     working_dir: /workspace
     volumes:
       - .:/workspace
-      - gradle-cache:/gradle-home
+      # CI sets GRADLE_CACHE to a directory, which it can then cache between runs.
+      - ${GRADLE_CACHE:-gradle-cache}:/gradle-home
 
 volumes:
   gradle-cache:

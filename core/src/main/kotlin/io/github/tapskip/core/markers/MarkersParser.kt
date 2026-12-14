@@ -27,7 +27,7 @@ public sealed interface MarkersResult {
      * The file is rejected as a whole.
      *
      * @property reason The first deviation found, with its location in the file, for contributors
-     * and CI. It quotes nothing but key names from the file.
+     * and CI. It quotes nothing from the file but key names and numbers.
      */
     public data class Invalid(
         val reason: String,

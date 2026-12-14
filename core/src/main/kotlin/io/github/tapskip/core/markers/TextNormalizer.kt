@@ -12,7 +12,7 @@ import java.util.Locale
 public object TextNormalizer {
     // No-break space, figure space and narrow no-break space: French typography puts them before
     // some punctuation and in numbers, so a label may carry one where the marker has a space.
-    private val NON_BREAKING_SPACES = charArrayOf(' ', ' ', ' ')
+    private val NON_BREAKING_SPACES = charArrayOf('\u00A0', '\u2007', '\u202F')
 
     /**
      * Returns [text] in Unicode NFC, with non-breaking spaces replaced by spaces, without leading

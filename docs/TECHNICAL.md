@@ -26,21 +26,27 @@ the JSON library (§9).
 ### 1.3 Principle: the core decides, Android executes
 
 `core` never sees an Android object. The service turns the screen into a data snapshot
-(`ScreenSnapshot`), passes it to the state machine, and executes the list of actions it returns.
-The clock and the random generator are injected: in tests, everything is deterministic.
+(`ScreenSnapshot`), passes it to the state machine, and executes the decision it returns: a list
+of actions, and the time of the next scan. The clock and the random generator are injected: in
+tests, everything is deterministic.
 
 ```text
-AccessibilityEvent ─► app: tree scan ─► ScreenSnapshot
-                                              │
-                                              ▼
-                         core: AdStateMachine.onSnapshot(snapshot, now)
-                                              │
-                                              ▼
-         List<Action>: ScheduleTap, CancelTap, Mute, Unmute, RecordSkip, RecordMuted
-                                              │
-                                              ▼
-               app: dispatchGesture, AudioManager, DataStore, Handler
+AccessibilityEvent or wake-up ─► app: tree scan ─► ScreenSnapshot
+                                                          │
+                                                          ▼
+                              core: AdStateMachine.onSnapshot(snapshot, now)
+                                                          │
+                                                          ▼
+           Decision: actions (Tap, Mute, Unmute, RecordSkip, RecordMuted) + wakeUpAtMs
+                                                          │
+                                                          ▼
+                     app: dispatchGesture, AudioManager, DataStore, one Handler timer
 ```
+
+The app keeps a single timer, set to `wakeUpAtMs` by every decision (`null` cancels it). When it
+fires, the app scans the screen and passes the snapshot to the machine, even without an event. All
+the timing rules of §4 therefore live in `core`. Pause and settings changes are inputs too
+(`onPausedChanged`, `onSettingsChanged`) and return a decision.
 
 ## 2. Markers (`markers.json`)
 
@@ -222,10 +228,10 @@ a wrong one. No parsing rule comes from the remote file.
 ### 3.3 Watching outside events
 
 The `packageNames` filter keeps the service from receiving other apps' events: it does not always
-see YouTube leave. During an ad (sound muted or tap scheduled), a timer re-reads the window list
-every second and produces a `youTubeForeground = false` snapshot if YouTube is no longer in the
-foreground (another app, home screen, picture-in-picture). The timer stops as soon as the machine
-returns to `Video` or `OutsideYouTube`.
+see YouTube leave. During an ad, the machine asks for a scan at least every second
+(`wakeUpAtMs`, §1.3); each scan re-reads the window list and produces a
+`youTubeForeground = false` snapshot if YouTube is no longer in the foreground (another app, home
+screen, picture-in-picture). Outside an ad, the machine asks for no wake-up.
 
 ## 4. State machine
 
@@ -239,6 +245,9 @@ stateDiagram-v2
     Ad --> TapScheduled : skipButton still for 2 scans
     TapScheduled --> TapSent : delay elapsed, button unchanged
     TapScheduled --> TapScheduled : button moved (new attempt)
+    TapScheduled --> GaveUp : button moved, attempt 2 done
+    TapScheduled --> Ad : button gone at tap time
+    TapSent --> Ad : button gone (skip recorded)
     TapSent --> TapScheduled : button still there after 1 s, attempt 2
     TapSent --> GaveUp : button still there after 1 s, attempt 2 done
     GaveUp --> Video : ad ends
@@ -269,18 +278,28 @@ in place.
 - **Ad type:** YouTube does not announce whether an ad will be skippable; the button appears after
   a variable time. The machine therefore does not classify ads: it stays in `Ad` until the button
   appears or the ad ends.
+- **Wake-ups:** during an ad, the machine asks for a scan at the next of these times: the end of
+  the ad (500 ms after the last ad sign), the still-button check, the tap, the check after a tap,
+  and in any case one second later (§3.3). A time already passed that waits for another condition
+  (such as an ad sign at tap time) is left to the one-second scan.
 - **Still button:** the button may appear with an animation. The machine moves to `TapScheduled`
-  only when two successive scans give the same bounds. On first sight, the app schedules a check
-  scan 150 ms later, without waiting for a new event. This wait counts toward the drawn delay: the
-  tap stays within the configured range.
-- **Tap:** on entering `TapScheduled`, the machine draws the delay (§5.1) and returns
-  `ScheduleTap(at, point, durationMs)`. When it is due, the app scans again: button gone → back
-  to the previous state; button moved → the attempt counts and a new one is scheduled with a new
-  delay; otherwise gesture.
+  only when two successive scans give the same bounds. On first sight, it asks for a check scan
+  150 ms later, without waiting for a new event. This wait counts toward the drawn delay: the tap
+  is due at the first sight of the button plus the delay, so it stays within the configured
+  range. If standing still took longer than the delay, the tap happens at once.
+- **Tap:** on entering `TapScheduled`, the machine draws the delay and the gesture (§5) and asks
+  for a scan when the tap is due. At that scan: button gone → back to `Ad`; button moved → the
+  attempt counts and a new one is scheduled with a new delay from now; otherwise it returns
+  `Tap(action, bounds)` and moves to `TapSent`.
+- **After a tap:** button gone → `RecordSkip` (§4.4) and back to `Ad`, where the end of the ad is
+  awaited; button still there 1 s after the tap → new attempt, or `GaveUp` after the second.
 - **Attempts:** at most 2 per ad. An attempt is a gesture or, if `dispatchGesture` returns
-  `false` or calls `onCancelled`, an `ACTION_CLICK` on the node.
-- **Never tap outside an ad:** `ScheduleTap` is emitted only if `adActive` is true in the current
-  snapshot, and the check is repeated when the tap is due.
+  `false` or calls `onCancelled`, an `ACTION_CLICK` on the node: the fallback is done by the app
+  within the same attempt. A successful skip resets the attempts: the next ad of the same ad
+  period (back-to-back ads) gets its own two.
+- **Never tap outside an ad:** a tap is scheduled only if `adActive` is true in the current
+  snapshot, and `Tap` is returned only if it is still true in the snapshot taken when the tap is
+  due; otherwise the machine waits for the ad sign or for the end of the ad.
 
 ### 4.3 Muting (F3)
 
@@ -289,7 +308,9 @@ Muting is decided from the state and the settings:
 - "Mute sound" option off, or `Paused`: never;
 - on entering `Ad`: mute;
 - the sound stays muted until the ad ends (back to `Video` or `OutsideYouTube`), including while
-  tapping "Skip". Between two back-to-back ads, it is not restored (§4.2, end of ad).
+  tapping "Skip". Between two back-to-back ads, it is not restored (§4.2, end of ad);
+- turning the option off during an ad restores the sound at once; turning it on mutes at once;
+- pausing or leaving YouTube during an ad restores the sound.
 
 Execution in `app` (`MuteController`):
 
@@ -307,8 +328,10 @@ Execution in `app` (`MuteController`):
 
 - `RecordSkip(savedMs)` when the button disappears after a tap: `savedMs = remainingMs` read at
   tap time, or 10,000 ms if it was missing.
-- `RecordMuted` at the end of an ad whose sound was muted and that ended without a tap: an ad
-  without a "Skip" button played silently.
+- `RecordMuted` at the end of an ad period whose sound was muted by TapSkip and that had no
+  successful skip: an ad without a "Skip" button, or whose button could not be tapped, played
+  silently.
+- Nothing is recorded when YouTube leaves the foreground or the service is paused during an ad.
 - Counters are integers in DataStore; no screen data is attached to them.
 
 ## 5. Algorithms

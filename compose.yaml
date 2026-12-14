@@ -1,0 +1,10 @@
+services:
+  build:
+    build: .
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - gradle-cache:/gradle-home
+
+volumes:
+  gradle-cache:

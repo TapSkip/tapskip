@@ -84,8 +84,8 @@ YouTube (§7).
 | --- | --- | --- |
 | `schemaVersion` | entier | Doit valoir une version prise en charge par l'appli (aujourd'hui `1`) |
 | `markersVersion` | entier | ≥ 1 ; augmente à chaque modification du fichier |
-| `minAppVersionCode` | entier | Fichier ignoré si l'appli installée est plus ancienne |
-| `minYouTubeVersionCode` | entier | Fichier ignoré si YouTube installé est plus ancien ; `0` = toutes |
+| `minAppVersionCode` | entier | ≥ 0 ; fichier ignoré si l'appli installée est plus ancienne |
+| `minYouTubeVersionCode` | entier 64 bits | ≥ 0 ; fichier ignoré si YouTube installé est plus ancien ; `0` = toutes |
 | `elements` | objet | Clés connues uniquement (tableau ci-dessous) |
 
 | Élément | Obligatoire | Sens |
@@ -113,11 +113,26 @@ Le validateur, dans `core`, sert à l'appli, à la CI et aux tests. Un fichier e
 au premier écart :
 
 - taille > 64 Kio (lecture interrompue à 64 Kio + 1 octet, sans charger le reste) ;
-- JSON invalide, clé inconnue, type inattendu, champ obligatoire absent ;
-- `schemaVersion` non prise en charge ;
-- élément obligatoire vide ;
-- plus de 32 critères par élément, plus de 16 valeurs par critère ;
-- chaîne vide ou de plus de 128 caractères, ou contenant un caractère de contrôle.
+- UTF-8 invalide, JSON invalide (strict : ni commentaires, ni virgules finales, ni clés sans
+  guillemets) ;
+- clé inconnue, type inattendu, champ obligatoire absent ;
+- entier non écrit comme un entier JSON (`"1"`, `1.0` et `1e0` sont refusés), ou hors des bornes
+  du tableau ci-dessus ;
+- `schemaVersion` non prise en charge, vérifiée avant les autres clés : un fichier écrit pour un
+  schéma plus récent est signalé comme tel plutôt que comme ayant des clés inconnues ;
+- élément obligatoire vide (l'élément facultatif `adCountdown` peut être absent ou une liste
+  vide) ;
+- critère qui n'a pas exactement une clé ;
+- plus de 32 critères par élément, plus de 16 valeurs par critère, liste `values` vide (le
+  critère ne correspondrait à rien) ;
+- chaîne vide, de plus de 128 caractères (comptés en unités de code UTF-16), ou contenant un
+  caractère de contrôle ;
+- valeur de texte vide une fois normalisée (§2.2) : avec `contains` ou `startsWith`, elle
+  correspondrait à tous les nœuds.
+
+La raison du rejet donne l'emplacement du premier écart, par exemple
+`elements.skipButton[0].text.values[1]: must not be blank`. Elle ne cite du fichier que des noms
+de clés et des nombres.
 
 Le format ne permet ni expression régulière, ni code, ni URL : il n'existe aucun champ pour en
 porter.

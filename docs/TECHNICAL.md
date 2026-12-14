@@ -440,12 +440,17 @@ screen text can end up in the logs.
 
 ### 7.1 Capture
 
-- Feature present **only in the debug variant**: an action in the debug notification records the
-  YouTube tree displayed at that moment.
+- Feature present **only in the debug variant**: the "Capture in 3 s" action of the debug
+  notification records the YouTube application window 3 s later, which leaves time to close the
+  notification shade. The tree is copied within the bounds of a scan (§3.2).
 - Anonymization happens on the phone, before anything is written: texts and descriptions that
-  match no known marker are replaced with `"…"`. View ids, classes, bounds and states are kept.
-- The file is written to the app's private storage, then retrieved with
-  `adb exec-out run-as io.github.tapskip cat files/fixtures/<name>.json`.
+  match no text criterion of the known markers (for their own field) are replaced with `"…"`,
+  followed by the `m:ss` times they contained, so that an ad countdown keeps its remaining time:
+  `"Ad · 0:12"` becomes `"… 0:12"`. View ids, classes, bounds and states are kept. Until a marker
+  file exists, every text is masked.
+- The file, named `capture-<date>-<time>.json`, is written to the app's private storage, then
+  retrieved with `adb exec-out run-as io.github.tapskip cat files/fixtures/<name>.json`.
+- The release variant does not contain the feature.
 
 ### 7.2 Format
 
@@ -455,12 +460,16 @@ screen text can end up in the logs.
 {
   "youTubeVersion": "20.49.37",
   "case": "skippable-button-visible",
-  "tree": { "viewId": "…", "text": "…", "contentDescription": "…",
+  "tree": { "viewId": "…", "className": "…", "text": "…", "contentDescription": "…",
             "bounds": [0, 0, 1080, 2400], "visible": true, "enabled": true,
             "children": [] },
   "expected": { "adActive": true, "skipButton": true, "remainingMs": 12000 }
 }
 ```
+
+- `bounds` is `[left, top, right, bottom]`; null node fields and empty `children` are left out.
+- A fresh capture has `"expected": null`: the contributor fills it in, and renames `case` and the
+  file, before adding the fixture.
 
 The test loads each fixture, scans it with the markers from `markers/markers.json` and compares
 the result with `expected`. Every fixed bug adds its fixture.

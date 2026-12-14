@@ -454,13 +454,19 @@ journaliser une chaîne libre : aucun texte de l'écran ne peut finir dans les j
 
 ### 7.1 Capture
 
-- Fonction présente **uniquement dans la variante debug** : une action de la notification de
-  debug enregistre l'arborescence de YouTube affichée à cet instant.
+- Fonction présente **uniquement dans la variante debug** : l'action « Capturer dans 3 s » de la
+  notification de debug enregistre la fenêtre d'application de YouTube 3 s plus tard, ce qui
+  laisse le temps de refermer le volet des notifications. L'arborescence est copiée dans les
+  bornes d'un scan (§3.2).
 - L'anonymisation se fait sur le téléphone, avant toute écriture : les textes et descriptions qui
-  ne correspondent à aucun repère connu sont remplacés par `"…"`. Les identifiants de vue, classes,
-  rectangles et états sont conservés.
-- Le fichier est écrit dans le stockage privé de l'appli, puis récupéré par
-  `adb exec-out run-as io.github.tapskip cat files/fixtures/<nom>.json`.
+  ne correspondent à aucun critère de texte des repères connus (pour leur propre champ) sont
+  remplacés par `"…"`, suivi des durées `m:ss` qu'ils contenaient, pour que le compte à rebours
+  d'une publicité garde sa durée restante : `"Ad · 0:12"` devient `"… 0:12"`. Les identifiants
+  de vue, classes, rectangles et états sont conservés. Tant qu'aucun fichier de repères n'existe,
+  tous les textes sont masqués.
+- Le fichier, nommé `capture-<date>-<heure>.json`, est écrit dans le stockage privé de l'appli,
+  puis récupéré par `adb exec-out run-as io.github.tapskip cat files/fixtures/<nom>.json`.
+- La variante release ne contient pas cette fonction.
 
 ### 7.2 Format
 
@@ -470,12 +476,17 @@ journaliser une chaîne libre : aucun texte de l'écran ne peut finir dans les j
 {
   "youTubeVersion": "20.49.37",
   "case": "skippable-button-visible",
-  "tree": { "viewId": "…", "text": "…", "contentDescription": "…",
+  "tree": { "viewId": "…", "className": "…", "text": "…", "contentDescription": "…",
             "bounds": [0, 0, 1080, 2400], "visible": true, "enabled": true,
             "children": [] },
   "expected": { "adActive": true, "skipButton": true, "remainingMs": 12000 }
 }
 ```
+
+- `bounds` vaut `[gauche, haut, droite, bas]` ; les champs nuls d'un nœud et les `children`
+  vides sont omis.
+- Une capture neuve a `"expected": null` : le contributeur le remplit, et renomme `case` et le
+  fichier, avant d'ajouter la fixture.
 
 Le test charge chaque fixture, la scanne avec les repères de `markers/markers.json` et compare
 le résultat à `expected`. Chaque bug corrigé ajoute sa fixture.

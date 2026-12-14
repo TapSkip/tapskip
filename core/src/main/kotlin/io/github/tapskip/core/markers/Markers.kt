@@ -68,3 +68,17 @@ public enum class TextMatch {
     /** The property contains the value. */
     CONTAINS,
 }
+
+/** Whether the normalized [value] matches the normalized [expected] value in this mode. */
+internal fun TextMatch.test(
+    value: String,
+    expected: String,
+): Boolean =
+    when (this) {
+        TextMatch.EQUALS -> value == expected
+        TextMatch.STARTS_WITH -> value.startsWith(expected)
+        TextMatch.CONTAINS -> value.contains(expected)
+    }
+
+/** Whether the normalized [value] matches one of the values of this criterion. */
+internal fun TextCriterion.test(value: String): Boolean = values.any { match.test(value, it) }

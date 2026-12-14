@@ -3,9 +3,9 @@ package io.github.tapskip.core.screen
 import io.github.tapskip.core.markers.Criterion
 import io.github.tapskip.core.markers.TextCriterion
 import io.github.tapskip.core.markers.TextField
-import io.github.tapskip.core.markers.TextMatch
 import io.github.tapskip.core.markers.TextNormalizer
 import io.github.tapskip.core.markers.ViewIdCriterion
+import io.github.tapskip.core.markers.test
 
 /** Tells whether a node matches one element of the marker set: any of its criteria. */
 internal class ElementMatcher(
@@ -30,22 +30,7 @@ internal class ElementMatcher(
     private fun matchesAny(
         value: String?,
         criteria: List<TextCriterion>,
-    ): Boolean =
-        value != null &&
-            criteria.any { criterion ->
-                criterion.values.any { matches(value, criterion.match, it) }
-            }
-
-    private fun matches(
-        value: String,
-        match: TextMatch,
-        expected: String,
-    ): Boolean =
-        when (match) {
-            TextMatch.EQUALS -> value == expected
-            TextMatch.STARTS_WITH -> value.startsWith(expected)
-            TextMatch.CONTAINS -> value.contains(expected)
-        }
+    ): Boolean = value != null && criteria.any { it.test(value) }
 }
 
 /**

@@ -183,12 +183,26 @@ name, never their content.
   `com.google.android.youtube` and is not in picture-in-picture
   (`isInPictureInPictureMode == false`). Otherwise, no traversal: the snapshot is
   `youTubeForeground = false`.
-- Breadth-first traversal of the YouTube window, bounded to 40 levels and 2,000 nodes per scan.
+- Breadth-first traversal of the YouTube window, bounded to 40 levels (the root is level 1) and
+  2,000 nodes per scan. The traversal is done by `core` (`ScreenScanner`) through the
+  `ScreenNode` interface, which the app implements on top of `AccessibilityNodeInfo`: the
+  regression fixtures (§7) go through the same code. Reading a child costs a call to the system,
+  so no more children are read than the scan can still visit.
 - Each node is turned into a `NodeView` (view id, text, description, bounds, visible, enabled),
   handed to `core` for classification, then dropped. Nothing is kept between two scans.
-- The traversal stops once `skipButton`, `adActive` and `adCountdown` have all been found,
-  otherwise at the end of the tree or at the bounds. Stopping before reading `adCountdown` would
-  lose the remaining time, and the time saved (F7) would fall back to the 10 s estimate.
+- Classification rules:
+  - a node that is not visible matches no element;
+  - `skipButton` also requires the node to be enabled; if several nodes match, the first one in
+    breadth-first order wins;
+  - `viewId` criteria are compared to the part after `:id/`, or to the whole view id if it has
+    no `:id/`; texts are normalized (§2.2) only when a text criterion needs them;
+  - `remainingMs` is read from the text of the `adCountdown` node, or from its description when
+    the text has none; a matching node with no readable time does not stop the search for
+    another one.
+- The traversal stops once `skipButton`, `adActive` and a readable `adCountdown` have all been
+  found (without `adCountdown` when the marker set has no `adCountdown` criteria), otherwise at
+  the end of the tree or at the bounds. Stopping before reading `adCountdown` would lose the
+  remaining time, and the time saved (F7) would fall back to the 10 s estimate.
 
 The scan produces a `ScreenSnapshot`:
 
@@ -201,8 +215,9 @@ data class ScreenSnapshot(
 )
 ```
 
-`remainingMs` is extracted by `core` code: the last `m:ss` or `mm:ss` pattern in the text. No
-parsing rule comes from the remote file.
+`remainingMs` is extracted by `core` code: the last `m:ss` or `mm:ss` pattern in the text. A
+pattern stuck to other digits or colons, such as the end of `h:mm:ss`, gives no value rather than
+a wrong one. No parsing rule comes from the remote file.
 
 ### 3.3 Watching outside events
 

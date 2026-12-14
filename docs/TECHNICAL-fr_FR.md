@@ -188,12 +188,26 @@ nom du paquet, jamais leur contenu.
   `com.google.android.youtube` et n'est pas en image dans l'image
   (`isInPictureInPictureMode == false`). Sinon, aucun parcours : l'instantané vaut
   `youTubeForeground = false`.
-- Parcours en largeur de la fenêtre de YouTube, bornes : 40 niveaux et 2 000 nœuds par scan.
+- Parcours en largeur de la fenêtre de YouTube, bornes : 40 niveaux (la racine est le niveau 1)
+  et 2 000 nœuds par scan. Le parcours est fait par `core` (`ScreenScanner`) à travers l'interface
+  `ScreenNode`, que l'appli implémente au-dessus d'`AccessibilityNodeInfo` : les fixtures de
+  régression (§7) passent par le même code. Lire un enfant coûte un appel au système : le scan ne
+  lit pas plus d'enfants qu'il ne peut encore en visiter.
 - Chaque nœud est converti en `NodeView` (identifiant de vue, texte, description, rectangle,
   visible, activé), donné à `core` pour classement, puis oublié. Rien n'est gardé entre deux scans.
-- Le parcours s'arrête dès que `skipButton`, `adActive` et `adCountdown` sont tous trouvés, sinon
-  à la fin de l'arborescence ou aux bornes. S'arrêter avant d'avoir lu `adCountdown` ferait perdre
-  la durée restante, et le temps gagné (F7) retomberait sur l'estimation de 10 s.
+- Règles de classement :
+  - un nœud non visible ne correspond à aucun élément ;
+  - `skipButton` exige aussi que le nœud soit activé ; si plusieurs nœuds correspondent, le
+    premier dans l'ordre du parcours en largeur l'emporte ;
+  - les critères `viewId` sont comparés à la partie après `:id/`, ou à l'identifiant entier s'il
+    n'a pas de `:id/` ; les textes ne sont normalisés (§2.2) que si un critère de texte en a
+    besoin ;
+  - `remainingMs` est lu dans le texte du nœud `adCountdown`, ou dans sa description si le texte
+    est absent ; un nœud correspondant sans durée lisible n'arrête pas la recherche d'un autre.
+- Le parcours s'arrête dès que `skipButton`, `adActive` et un `adCountdown` lisible sont tous
+  trouvés (sans `adCountdown` si le jeu de marqueurs n'a aucun critère `adCountdown`), sinon à la
+  fin de l'arborescence ou aux bornes. S'arrêter avant d'avoir lu `adCountdown` ferait perdre la
+  durée restante, et le temps gagné (F7) retomberait sur l'estimation de 10 s.
 
 Le scan produit un `ScreenSnapshot` :
 
@@ -207,7 +221,8 @@ data class ScreenSnapshot(
 ```
 
 `remainingMs` est extrait par du code de `core` : le dernier motif `m:ss` ou `mm:ss` du texte.
-Aucune règle de lecture ne vient du fichier distant.
+Un motif collé à d'autres chiffres ou deux-points, comme la fin de `h:mm:ss`, ne donne aucune
+valeur plutôt qu'une valeur fausse. Aucune règle de lecture ne vient du fichier distant.
 
 ### 3.3 Surveillance hors événements
 

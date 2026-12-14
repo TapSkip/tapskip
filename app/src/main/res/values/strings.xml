@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name" translatable="false">TapSkip</string>
     <string name="placeholder_message">TapSkip is under construction.</string>
+    <string name="service_label" translatable="false">TapSkip</string>
+    <string name="service_description">Taps the \"Skip\" button of ads in the YouTube app and mutes ads. TapSkip reads the content of the YouTube screen only, and the names of the other apps on screen. It keeps nothing of what it reads.</string>
 </resources>

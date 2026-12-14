@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="placeholder_message">TapSkip est en construction.</string>
+    <string name="service_description">Appuie sur le bouton « Ignorer » des publicités dans l\'appli YouTube et coupe le son des publicités. TapSkip lit uniquement le contenu de l\'écran de YouTube, et le nom des autres applis affichées. Il ne garde rien de ce qu\'il lit.</string>
 </resources>

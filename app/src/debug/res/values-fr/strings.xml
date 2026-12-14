@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debug_channel_name">Débogage</string>
+    <string name="debug_notification_title">TapSkip débogage</string>
+    <string name="debug_notification_text">Capture l\'écran de YouTube pour créer un cas de test.</string>
+    <string name="debug_action_capture">Capturer dans 3 s</string>
+    <string name="debug_capture_saved">Capture enregistrée : %1$s</string>
+    <string name="debug_capture_no_youtube">Échec de la capture : YouTube n\'est pas à l\'écran</string>
+</resources>

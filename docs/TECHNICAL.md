@@ -83,8 +83,8 @@ The identifiers and labels above are examples: the real values are collected fro
 | --- | --- | --- |
 | `schemaVersion` | integer | Must be a version the app supports (currently `1`) |
 | `markersVersion` | integer | ≥ 1; increases on every change to the file |
-| `minAppVersionCode` | integer | File ignored if the installed app is older |
-| `minYouTubeVersionCode` | integer | File ignored if the installed YouTube is older; `0` = all |
+| `minAppVersionCode` | integer | ≥ 0; file ignored if the installed app is older |
+| `minYouTubeVersionCode` | 64-bit integer | ≥ 0; file ignored if the installed YouTube is older; `0` = all |
 | `elements` | object | Known keys only (table below) |
 
 | Element | Required | Meaning |
@@ -112,11 +112,24 @@ The validator, in `core`, is shared by the app, CI and tests. A file is rejected
 first deviation:
 
 - size > 64 KiB (reading stops at 64 KiB + 1 byte, without loading the rest);
-- invalid JSON, unknown key, unexpected type, missing required field;
-- unsupported `schemaVersion`;
-- empty required element;
-- more than 32 criteria per element, more than 16 values per criterion;
-- empty string, string longer than 128 characters, or string containing a control character.
+- invalid UTF-8, invalid JSON (strict: no comments, no trailing commas, no unquoted keys);
+- unknown key, unexpected type, missing required field;
+- integer not written as a JSON integer (`"1"`, `1.0` and `1e0` are rejected), or out of the
+  range given in the table above;
+- unsupported `schemaVersion`, checked before the other keys: a file written for a newer schema
+  is reported as such rather than as having unknown keys;
+- empty required element (the optional `adCountdown` may be absent or an empty list);
+- criterion without exactly one key;
+- more than 32 criteria per element, more than 16 values per criterion, empty `values` list (the
+  criterion would match nothing);
+- empty string, string longer than 128 characters (counted in UTF-16 code units), or string
+  containing a control character;
+- text value that is empty once normalized (§2.2): with `contains` or `startsWith`, it would match
+  every node.
+
+The rejection reason gives the location of the first deviation, for example
+`elements.skipButton[0].text.values[1]: must not be blank`. It quotes nothing from the file but
+key names and numbers.
 
 The format allows no regular expression, no code and no URL: there is no field to carry one.
 

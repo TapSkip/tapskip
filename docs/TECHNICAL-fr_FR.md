@@ -458,7 +458,7 @@ Le service observe le flux DataStore : un changement de réglage s'applique sans
 
 | Permission | Origine | Usage |
 | --- | --- | --- |
-| `INTERNET` | déclarée | F6, F8 |
+| `INTERNET` | déclarée | F6, F8 ; ajoutée avec la première des deux |
 | `POST_NOTIFICATIONS` | déclarée | F8, demandée à l'exécution |
 | `BIND_ACCESSIBILITY_SERVICE` | protège le service | F1 |
 | `BIND_QUICK_SETTINGS_TILE` | protège la tuile | F5 |
@@ -466,9 +466,13 @@ Le service observe le flux DataStore : un changement de réglage s'applique sans
 | `RECEIVE_BOOT_COMPLETED` | WorkManager | Replanification après redémarrage |
 | `WAKE_LOCK` | WorkManager | Exécution des tâches |
 | `FOREGROUND_SERVICE` | WorkManager | Retirée (`tools:node="remove"`) |
+| `<applicationId>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core | Retirée (`tools:node="remove"`), avec sa déclaration `<permission>` : ne sert qu'avant Android 13 |
 
-La tâche `tools:checkPermissions` lit le manifeste fusionné de la release et échoue si la liste
-diffère de celle-ci.
+La tâche `app:checkPermissions`, lancée par `check`, lit le manifeste fusionné de la release via
+l'API des variantes et échoue si sa liste de `uses-permission` diffère des permissions déclarées
+et des bibliothèques de ce tableau, hors permissions retirées, ou s'il déclare une `<permission>`.
+Elle est dans `app` plutôt que `tools` car elle a besoin de l'artefact du manifeste fusionné de
+l'appli.
 
 ### 6.6 Journaux
 
@@ -544,7 +548,12 @@ Sur chaque pull request et sur chaque push vers `dev` et `main`, dans la même i
 3. `tools:validateMarkers` : `markers/markers.json` valide, et, si le fichier a changé,
    `markersVersion` supérieure à celle de la version de référence : la branche cible pour une
    pull request, le commit précédent (`HEAD~1`) pour un push ;
-4. `tools:checkPermissions` (§6.5).
+4. `app:checkPermissions` (§6.5).
+
+Les étapes 3 et 4 tournent dans `check` : une vérification locale les lance aussi. L'image de
+build n'a pas git : le workflow récupère tout l'historique, extrait le fichier de repères de
+référence dans `build/` et passe son chemin dans `MARKERS_REFERENCE`. Sans cette variable, comme
+en local, `validateMarkers` ne vérifie que la validité.
 
 Les tests instrumentés (démarrage du service, geste sur un écran de test, tuile) tournent sur un
 émulateur dans un job séparé.

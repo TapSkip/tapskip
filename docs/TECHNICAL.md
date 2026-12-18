@@ -395,10 +395,14 @@ The service observes the DataStore flow: a settings change applies without a res
 
 ### 6.2 Tile (F5)
 
-- `TileService` in active mode (`META_DATA_ACTIVE_TILE`): the app requests an update with
-  `requestListeningState` on every change of `paused`.
+- `TileService` in active mode (`META_DATA_ACTIVE_TILE`), declared toggleable
+  (`META_DATA_TOGGLEABLE_TILE`). The accessibility service requests an update with
+  `requestListeningState` when it starts or stops, and on every change of the settings it
+  observes, `paused` included, whether it comes from the tile or from the app's screen.
 - States: active, paused, unavailable (service disabled in accessibility settings). In the last
-  case, a tap opens the app on the status screen.
+  case, a tap opens the app on the status screen, after unlocking if the phone is locked.
+  "Unavailable" is shown as an inactive tile with its own subtitle, not as
+  `Tile.STATE_UNAVAILABLE`: Android ignores taps on such a tile.
 - Pausing: `paused = true`; the machine moves to `Paused`, which cancels the scheduled tap and
   restores sound muted by TapSkip.
 

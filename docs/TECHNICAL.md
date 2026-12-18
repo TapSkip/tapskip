@@ -421,12 +421,18 @@ The service observes the DataStore flow: a settings change applies without a res
 
 - Service state: does `AccessibilityManager.getEnabledAccessibilityServiceList` contain TapSkip's
   component.
-- Restricted settings: the app cannot read this state. It opens the App info screen
-  (`ACTION_APPLICATION_DETAILS_SETTINGS`) with explanations, then checks on return that the
-  service can be enabled.
-- Activation: `ACTION_ACCESSIBILITY_SETTINGS`, then a state check in `onResume`.
-- Notifications: `POST_NOTIFICATIONS` is requested at the dedicated onboarding step. A refusal is
-  recorded without insisting; the in-app banner (F8) still shows.
+- Shown on launch until it is completed (`onboardingDone`), then the main screen. Five steps:
+  welcome, restricted settings, activation, notifications, final check; each step after the first
+  has a "Back" button.
+- Restricted settings: the app cannot read this state, nor whether the service can be enabled. It
+  opens the App info screen (`ACTION_APPLICATION_DETAILS_SETTINGS`) with explanations; the check
+  is the one of the activation step, whose failure message points back to this step.
+- Activation: `ACTION_ACCESSIBILITY_SETTINGS`, then a state check in `onResume`. Still disabled
+  on return: the step says so and offers to retry. The user may also go on without enabling it
+  ("Later"); the final check then says that ads will not be skipped and offers to go back, or to
+  finish anyway, and the main screen shows the service as disabled.
+- Notifications: `POST_NOTIFICATIONS` is requested at the dedicated onboarding step, skipped if
+  already granted. A refusal is accepted without insisting; the in-app banner (F8) still shows.
 
 ### 6.5 Permissions
 

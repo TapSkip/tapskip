@@ -438,7 +438,7 @@ The service observes the DataStore flow: a settings change applies without a res
 
 | Permission | Origin | Use |
 | --- | --- | --- |
-| `INTERNET` | declared | F6, F8 |
+| `INTERNET` | declared | F6, F8; added with the first of them |
 | `POST_NOTIFICATIONS` | declared | F8, requested at runtime |
 | `BIND_ACCESSIBILITY_SERVICE` | protects the service | F1 |
 | `BIND_QUICK_SETTINGS_TILE` | protects the tile | F5 |
@@ -446,9 +446,12 @@ The service observes the DataStore flow: a settings change applies without a res
 | `RECEIVE_BOOT_COMPLETED` | WorkManager | Rescheduling after a restart |
 | `WAKE_LOCK` | WorkManager | Running the work |
 | `FOREGROUND_SERVICE` | WorkManager | Removed (`tools:node="remove"`) |
+| `<applicationId>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core | Removed (`tools:node="remove"`), with its `<permission>` declaration: only used before Android 13 |
 
-The `tools:checkPermissions` task reads the release's merged manifest and fails if the list
-differs from this one.
+The `app:checkPermissions` task, run by `check`, reads the release's merged manifest through the
+variant API and fails if its `uses-permission` list differs from the declared and library
+permissions of this table, removed ones excepted, or if it declares a `<permission>`. It lives
+in `app` rather than `tools` because it needs the app's merged manifest artifact.
 
 ### 6.6 Logs
 
@@ -519,7 +522,12 @@ On every pull request and every push to `dev` and `main`, in the same Docker ima
 3. `tools:validateMarkers`: `markers/markers.json` is valid and, if the file changed,
    `markersVersion` is higher than in the reference version: the target branch for a pull
    request, the previous commit (`HEAD~1`) for a push;
-4. `tools:checkPermissions` (§6.5).
+4. `app:checkPermissions` (§6.5).
+
+Steps 3 and 4 run inside `check`, so a local check runs them too. The build image has no git: the
+workflow checks out the whole history, extracts the reference marker file into `build/` and
+passes its path in `MARKERS_REFERENCE`. Without that variable, as in a local check,
+`validateMarkers` only checks validity.
 
 Instrumented tests (service start, gesture on a test screen, tile) run on an emulator in a
 separate job.

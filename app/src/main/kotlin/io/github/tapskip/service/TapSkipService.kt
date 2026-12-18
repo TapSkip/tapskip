@@ -2,40 +2,126 @@ package io.github.tapskip.service
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
+import io.github.tapskip.core.state.Action
 import io.github.tapskip.debug.DebugTools
+import io.github.tapskip.settings.SettingsStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import java.io.IOException
 
 /**
  * The accessibility service of TapSkip, enabled by the user in the accessibility settings.
  *
- * For now it only hosts the debug tools, which capture the YouTube screen to build test cases;
- * the release build does nothing with it yet.
+ * It turns YouTube's screen into snapshots for the state machine, taps the "Skip" button and mutes
+ * the ads as the machine decides. The screen is read and the taps are made on the main thread;
+ * muting and the settings writes run off it, one at a time, in the order of the decisions.
  */
 class TapSkipService : AccessibilityService() {
-    private var debugTools: DebugTools? = null
+    private var session: Session? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        debugTools = DebugTools(this).also { it.start() }
+        session?.stop()
+        session = Session().also { it.start() }
     }
 
-    // Events are not used yet: the debug capture reads the window list when the user asks.
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        session?.engine?.onEvent()
+    }
 
     override fun onInterrupt() = Unit
 
     override fun onUnbind(intent: Intent?): Boolean {
-        stopDebugTools()
+        stopSession()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
-        stopDebugTools()
+        stopSession()
         super.onDestroy()
     }
 
-    private fun stopDebugTools() {
-        debugTools?.stop()
-        debugTools = null
+    private fun stopSession() {
+        session?.stop()
+        session = null
+    }
+
+    // Everything that lives from the connection of the service to its unbinding.
+    private inner class Session {
+        private val handler = Handler(Looper.getMainLooper())
+        private val settings = SettingsStore(this@TapSkipService)
+        private val mute = MuteController(getSystemService(AudioManager::class.java), settings)
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        private val jobs = Channel<suspend () -> Unit>(Channel.UNLIMITED)
+        private var watchers: Job? = null
+        private val debugTools = DebugTools(this@TapSkipService)
+
+        val engine =
+            SkipEngine(
+                handler = handler,
+                scan = { scanner -> YouTubeScreen.scan(windows, scanner) },
+                tapper = Tapper(this@TapSkipService, handler),
+                effects = { actions, periodOver -> jobs.trySend { perform(actions, periodOver) } },
+            )
+
+        fun start() {
+            scope.launch {
+                for (job in jobs) {
+                    try {
+                        job()
+                    } catch (e: IOException) {
+                        // One failed write must not stop the next ones, such as the restore.
+                    }
+                }
+            }
+            // The sound may still be muted from before a crash or a phone restart.
+            jobs.trySend { mute.restore() }
+            watchers =
+                scope.launch {
+                    launch {
+                        val markers = MarkersLoader(this@TapSkipService).load()
+                        handler.post { engine.onMarkers(markers) }
+                    }
+                    settings.serviceSettings.collect { value ->
+                        handler.post { engine.onSettings(value) }
+                    }
+                }
+            debugTools.start()
+        }
+
+        fun stop() {
+            debugTools.stop()
+            watchers?.cancel()
+            engine.stop()
+            handler.removeCallbacksAndMessages(null)
+            // Restores the sound before the queue closes; the queue then ends by itself.
+            jobs.trySend { mute.restore() }
+            jobs.close()
+        }
+
+        private suspend fun perform(
+            actions: List<Action>,
+            periodOver: Boolean,
+        ) {
+            for (action in actions) {
+                when (action) {
+                    Action.Mute -> mute.mute()
+                    Action.Unmute -> mute.restore()
+                    is Action.RecordSkip -> settings.recordSkip(action.savedMs)
+                    // Only an ad TapSkip muted itself counts: not one the user had muted.
+                    Action.RecordMuted -> if (mute.mutedThisPeriod) settings.recordMuted()
+                    is Action.Tap -> Unit
+                }
+            }
+            if (periodOver) mute.endPeriod()
+        }
     }
 }

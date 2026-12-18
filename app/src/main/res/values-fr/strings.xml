@@ -1,5 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="placeholder_message">TapSkip est en construction.</string>
     <string name="service_description">Appuie sur le bouton « Ignorer » des publicités dans l\'appli YouTube et coupe le son des publicités. TapSkip lit uniquement le contenu de l\'écran de YouTube, et le nom des autres applis affichées. Il ne garde rien de ce qu\'il lit.</string>
+
+    <string name="status_title">État</string>
+    <string name="status_active">Actif : les publicités sont passées et coupées dans YouTube.</string>
+    <string name="status_paused">En pause : TapSkip ne fait rien jusqu\'à sa reprise.</string>
+    <string name="status_disabled">Désactivé dans les paramètres d\'accessibilité.</string>
+    <string name="status_disabled_help">Activez TapSkip dans les paramètres d\'accessibilité pour qu\'il puisse trouver le bouton « Ignorer ».</string>
+    <string name="status_open_accessibility_settings">Ouvrir les paramètres d\'accessibilité</string>
+
+    <string name="settings_title">Réglages</string>
+    <string name="setting_pause">Mettre TapSkip en pause</string>
+    <string name="setting_mute">Couper le son des publicités</string>
+    <string name="setting_delay">Délai avant l\'appui</string>
+    <string name="setting_delay_value">%1$.1f s à %2$.1f s</string>
+    <string name="setting_delay_help">Chaque appui attend un délai tiré au hasard dans cette plage, plus souvent court que long, comme le ferait une personne.</string>
+
+    <string name="statistics_title">Statistiques</string>
+    <string name="statistics_skipped">Publicités passées</string>
+    <string name="statistics_muted">Publicités passées en silence</string>
+    <string name="statistics_saved">Temps gagné</string>
+    <string name="statistics_reset">Réinitialiser</string>
+    <string name="statistics_reset_title">Réinitialiser les statistiques ?</string>
+    <string name="statistics_reset_message">Tous les compteurs repartent à zéro. Impossible d\'annuler.</string>
+    <string name="statistics_reset_confirm">Réinitialiser</string>
+    <string name="cancel">Annuler</string>
+
+    <string name="about_title">À propos</string>
+    <string name="about_app_version">Version de TapSkip</string>
+    <string name="about_markers_version">Version des repères</string>
+    <string name="about_markers_none">Aucun</string>
+    <string name="about_source_code">Code source</string>
+    <string name="about_report_issue">Signaler un problème</string>
+    <string name="about_license">Licence (GPLv3)</string>
+
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes_seconds">%1$d min %2$d s</string>
+    <string name="duration_seconds">%1$d s</string>
 </resources>

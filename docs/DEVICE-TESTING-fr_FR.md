@@ -65,8 +65,10 @@ sans fil.
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Si l'installation échoue avec `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, l'APK a été signé avec une
-autre clé debug que celui installé : chaque conteneur de compilation peut créer la sienne.
+La clé de signature debug est créée une fois et gardée dans le volume Docker
+`android-user-home` : chaque APK debug construit s'installe donc par-dessus le précédent. Si
+l'installation échoue avec `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, l'APK a été signé avec une autre
+clé que celui installé : construit sur un autre ordinateur, ou après la suppression du volume.
 Désinstallez d'abord, ce qui efface aussi les données de l'appli et désactive son service
 d'accessibilité :
 

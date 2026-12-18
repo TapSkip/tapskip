@@ -1,7 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">TapSkip</string>
-    <string name="placeholder_message">TapSkip is under construction.</string>
     <string name="service_label" translatable="false">TapSkip</string>
     <string name="service_description">Taps the \"Skip\" button of ads in the YouTube app and mutes ads. TapSkip reads the content of the YouTube screen only, and the names of the other apps on screen. It keeps nothing of what it reads.</string>
+
+    <string name="status_title">Status</string>
+    <string name="status_active">Active: ads are skipped and muted in YouTube.</string>
+    <string name="status_paused">Paused: TapSkip does nothing until you resume it.</string>
+    <string name="status_disabled">Disabled in the accessibility settings.</string>
+    <string name="status_disabled_help">Turn on TapSkip in the accessibility settings so that it can find the \"Skip\" button.</string>
+    <string name="status_open_accessibility_settings">Open accessibility settings</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="setting_pause">Pause TapSkip</string>
+    <string name="setting_mute">Mute ads</string>
+    <string name="setting_delay">Delay before the tap</string>
+    <string name="setting_delay_value">%1$.1f s to %2$.1f s</string>
+    <string name="setting_delay_help">Each tap waits a random delay within this range, shorter more often than longer, like a person would.</string>
+
+    <string name="statistics_title">Statistics</string>
+    <string name="statistics_skipped">Ads skipped</string>
+    <string name="statistics_muted">Ads played muted</string>
+    <string name="statistics_saved">Time saved</string>
+    <string name="statistics_reset">Reset</string>
+    <string name="statistics_reset_title">Reset the statistics?</string>
+    <string name="statistics_reset_message">Every counter goes back to zero. This cannot be undone.</string>
+    <string name="statistics_reset_confirm">Reset</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="about_title">About</string>
+    <string name="about_app_version">TapSkip version</string>
+    <string name="about_markers_version">Markers version</string>
+    <string name="about_markers_none">None</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_report_issue">Report a problem</string>
+    <string name="about_license">License (GPLv3)</string>
+
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes_seconds">%1$d min %2$d s</string>
+    <string name="duration_seconds">%1$d s</string>
 </resources>

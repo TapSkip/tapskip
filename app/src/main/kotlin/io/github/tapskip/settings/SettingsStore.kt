@@ -23,8 +23,7 @@ private val Context.settingsDataStore: DataStore<Preferences> by preferencesData
 /**
  * The settings and state of TapSkip kept in DataStore Preferences.
  *
- * Only the keys the accessibility service needs exist so far; a missing or unreadable value
- * reads as its default.
+ * Only the keys used so far exist; a missing or unreadable value reads as its default.
  *
  * @param context Any context of the app.
  */
@@ -52,6 +51,50 @@ internal class SettingsStore(
                         ),
                 )
             }.distinctUntilChanged()
+
+    /** What the main screen shows, emitted again on every change. */
+    val screenSettings: Flow<ScreenSettings> =
+        preferences
+            .map { prefs ->
+                ScreenSettings(
+                    paused = prefs[PAUSED] ?: false,
+                    muteEnabled = prefs[MUTE_ENABLED] ?: true,
+                    delayRange = delayRange(prefs),
+                    statistics =
+                        Statistics(
+                            skipped = prefs[STAT_SKIPPED] ?: 0L,
+                            muted = prefs[STAT_MUTED] ?: 0L,
+                            savedMs = prefs[STAT_SAVED_MS] ?: 0L,
+                        ),
+                )
+            }.distinctUntilChanged()
+
+    /** Pauses or resumes TapSkip. */
+    suspend fun setPaused(paused: Boolean) {
+        dataStore.edit { it[PAUSED] = paused }
+    }
+
+    /** Turns the muting of ads on or off. */
+    suspend fun setMuteEnabled(enabled: Boolean) {
+        dataStore.edit { it[MUTE_ENABLED] = enabled }
+    }
+
+    /** Saves the range of the random delay before a tap. */
+    suspend fun setDelayRange(range: DelayRange) {
+        dataStore.edit {
+            it[DELAY_MIN_MS] = range.minMs.toInt()
+            it[DELAY_MAX_MS] = range.maxMs.toInt()
+        }
+    }
+
+    /** Sets every statistics counter back to zero. */
+    suspend fun resetStatistics() {
+        dataStore.edit {
+            it.remove(STAT_SKIPPED)
+            it.remove(STAT_MUTED)
+            it.remove(STAT_SAVED_MS)
+        }
+    }
 
     /** Whether the media sound is currently muted by TapSkip, to restore it after a crash. */
     suspend fun mutedByTapSkip(): Boolean = preferences.first()[MUTED_BY_TAPSKIP] ?: false
@@ -103,4 +146,32 @@ internal class SettingsStore(
 internal data class ServiceSettings(
     val paused: Boolean,
     val machine: MachineSettings,
+)
+
+/**
+ * The counters of skipped and muted ads (F7).
+ *
+ * @property skipped Ads skipped by a tap.
+ * @property muted Ads played with the sound muted and not skipped.
+ * @property savedMs Estimated time saved by the skips, in ms.
+ */
+internal data class Statistics(
+    val skipped: Long,
+    val muted: Long,
+    val savedMs: Long,
+)
+
+/**
+ * What the main screen shows and changes.
+ *
+ * @property paused Whether the user paused TapSkip.
+ * @property muteEnabled Whether ads are muted.
+ * @property delayRange Range of the random delay before a tap.
+ * @property statistics The statistics counters.
+ */
+internal data class ScreenSettings(
+    val paused: Boolean,
+    val muteEnabled: Boolean,
+    val delayRange: DelayRange,
+    val statistics: Statistics,
 )

@@ -438,12 +438,21 @@ Le service observe le flux DataStore : un changement de réglage s'applique sans
 
 - État du service : `AccessibilityManager.getEnabledAccessibilityServiceList` contient-il le
   composant de TapSkip.
-- Paramètres restreints : l'appli ne peut pas lire cet état. Elle ouvre l'écran Infos de l'appli
-  (`ACTION_APPLICATION_DETAILS_SETTINGS`) avec les explications, puis vérifie au retour que le
-  service peut être activé.
-- Activation : `ACTION_ACCESSIBILITY_SETTINGS`, puis contrôle de l'état dans `onResume`.
-- Notifications : demande de `POST_NOTIFICATIONS` à l'étape dédiée du tutoriel. Un refus est
-  enregistré sans insister ; la bannière dans l'appli (F8) reste affichée.
+- Affiché au lancement tant qu'il n'est pas terminé (`onboardingDone`), puis l'écran principal.
+  Cinq étapes : bienvenue, paramètres restreints, activation, notifications, vérification finale ;
+  chaque étape après la première a un bouton « Retour ».
+- Paramètres restreints : l'appli ne peut lire ni cet état, ni si le service peut être activé.
+  Elle ouvre l'écran Infos de l'appli (`ACTION_APPLICATION_DETAILS_SETTINGS`) avec les
+  explications ; la vérification est celle de l'étape d'activation, dont le message d'échec
+  renvoie à cette étape.
+- Activation : `ACTION_ACCESSIBILITY_SETTINGS`, puis contrôle de l'état dans `onResume`. Toujours
+  désactivé au retour : l'étape le dit et propose de réessayer. L'utilisateur peut aussi
+  continuer sans l'activer (« Plus tard ») ; la vérification finale dit alors que les publicités
+  ne seront pas passées et propose de revenir en arrière ou de terminer quand même, et l'écran
+  principal affiche le service comme désactivé.
+- Notifications : demande de `POST_NOTIFICATIONS` à l'étape dédiée du tutoriel, sautée si elle
+  est déjà accordée. Un refus est accepté sans insister ; la bannière dans l'appli (F8) reste
+  affichée.
 
 ### 6.5 Permissions
 

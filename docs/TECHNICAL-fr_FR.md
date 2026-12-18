@@ -150,7 +150,10 @@ Au démarrage du service et après chaque téléchargement réussi :
 1. charger le fichier intégré (toujours valide : la CI l'a vérifié) ;
 2. charger le fichier distant en cache (`filesDir/markers.json`), s'il existe et reste valide ;
 3. retenir le distant seulement si sa `markersVersion` est supérieure à celle de l'intégré et si
-   `minAppVersionCode` et `minYouTubeVersionCode` sont satisfaits ; sinon l'intégré.
+   `minAppVersionCode` et `minYouTubeVersionCode` sont satisfaits ; sinon l'intégré. Si la
+   version de YouTube ne peut pas être lue, seul `minYouTubeVersionCode = 0` est satisfait.
+
+Sans aucun des deux fichiers, le service ne lit rien.
 
 La version de YouTube s'obtient par `PackageManager.getPackageInfo`, ce qui demande la déclaration
 `<queries><package android:name="com.google.android.youtube" /></queries>` dans le manifeste.
@@ -305,6 +308,11 @@ replace la machine.
   `dispatchGesture` renvoie `false` ou appelle `onCancelled`, un `ACTION_CLICK` sur le nœud : ce
   repli est fait par l'appli dans la même tentative. Un passage réussi remet les tentatives à
   zéro : la publicité suivante de la même période (publicités enchaînées) a droit aux siennes.
+- **Cible du clic :** l'appli cherche le premier nœud visible, en largeur d'abord et dans les
+  limites du parcours, dont les limites égalent celles du bouton ; s'il n'est pas cliquable, son
+  plus proche ancêtre cliquable, jusqu'à 4 niveaux au-dessus, et sinon le nœud lui-même. Un clic
+  qui échoue laisse le bouton à l'écran : la vérification 1 s après l'appui le compte comme une
+  tentative ratée.
 - **Jamais d'appui hors publicité :** un appui n'est planifié que si `adActive` est vrai dans
   l'instantané courant, et `Tap` n'est renvoyé que s'il l'est encore dans l'instantané pris à
   l'échéance ; sinon la machine attend le signe de publicité ou la fin de la publicité.
@@ -328,7 +336,9 @@ Exécution dans `app` (`MuteController`) :
    l'utilisateur : ne rien faire et ne rien enregistrer.
 2. Enregistrer `mutedByTapSkip = true` dans DataStore, **puis** appeler `ADJUST_MUTE`. Si le
    processus meurt entre les deux, le rétablissement au démarrage suivant est sans effet.
-3. Pour rétablir : `ADJUST_UNMUTE` puis `mutedByTapSkip = false`.
+3. Pour rétablir : si `mutedByTapSkip` vaut `true`, `ADJUST_UNMUTE` puis
+   `mutedByTapSkip = false`. Si le flux n'est plus coupé, l'utilisateur l'a rétabli : seulement
+   `mutedByTapSkip = false`.
 4. Si l'utilisateur rétablit le son lui-même pendant la publicité, TapSkip oublie la coupure et ne
    recoupe pas avant la publicité suivante.
 5. `onServiceConnected` (y compris après un redémarrage du téléphone) : si `mutedByTapSkip` vaut
@@ -340,7 +350,9 @@ Exécution dans `app` (`MuteController`) :
   au moment de l'appui, ou 10 000 ms s'il était absent.
 - `RecordMuted` à la fin d'une période de publicité dont le son a été coupé par TapSkip et sans
   passage réussi : une publicité sans bouton « Ignorer », ou dont le bouton n'a pas pu être
-  touché, passée en silence.
+  touché, passée en silence. La machine ne sait pas si `MuteController` a réellement coupé :
+  l'appli ne compte `RecordMuted` que s'il l'a fait pendant cette période de publicité, pas quand
+  l'utilisateur avait déjà coupé le son.
 - Rien n'est enregistré quand YouTube quitte le premier plan ou que le service est mis en pause
   pendant une publicité.
 - Les compteurs sont des entiers dans DataStore ; aucune donnée d'écran n'y est jointe.

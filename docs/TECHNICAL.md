@@ -146,7 +146,10 @@ When the service starts and after every successful download:
 1. load the bundled file (always valid: CI checked it);
 2. load the cached remote file (`filesDir/markers.json`), if it exists and is still valid;
 3. keep the remote file only if its `markersVersion` is higher than the bundled one and if
-   `minAppVersionCode` and `minYouTubeVersionCode` are met; otherwise the bundled one.
+   `minAppVersionCode` and `minYouTubeVersionCode` are met; otherwise the bundled one. If the
+   YouTube version cannot be read, only `minYouTubeVersionCode = 0` is met.
+
+With neither file, the service scans nothing.
 
 The YouTube version comes from `PackageManager.getPackageInfo`, which requires declaring
 `<queries><package android:name="com.google.android.youtube" /></queries>` in the manifest.
@@ -297,6 +300,10 @@ in place.
   `false` or calls `onCancelled`, an `ACTION_CLICK` on the node: the fallback is done by the app
   within the same attempt. A successful skip resets the attempts: the next ad of the same ad
   period (back-to-back ads) gets its own two.
+- **Click target:** the app looks for the first visible node, in breadth-first order and within
+  the scan bounds, whose bounds equal the button's; if it is not clickable, its closest clickable
+  ancestor, up to 4 levels up, and otherwise the node itself. A click that fails leaves the button
+  on the screen: the check 1 s after the tap counts it as a failed attempt.
 - **Never tap outside an ad:** a tap is scheduled only if `adActive` is true in the current
   snapshot, and `Tap` is returned only if it is still true in the snapshot taken when the tap is
   due; otherwise the machine waits for the ad sign or for the end of the ad.
@@ -318,7 +325,8 @@ Execution in `app` (`MuteController`):
    nothing and record nothing.
 2. Save `mutedByTapSkip = true` in DataStore, **then** call `ADJUST_MUTE`. If the process dies in
    between, the restore at the next start has no effect.
-3. To restore: `ADJUST_UNMUTE` then `mutedByTapSkip = false`.
+3. To restore: if `mutedByTapSkip` is `true`, `ADJUST_UNMUTE` then `mutedByTapSkip = false`.
+   If the stream is no longer muted, the user restored it: only `mutedByTapSkip = false`.
 4. If the user restores the sound during the ad, TapSkip forgets the muting and does not mute
    again before the next ad.
 5. `onServiceConnected` (including after a phone restart): if `mutedByTapSkip` is `true`,
@@ -330,7 +338,8 @@ Execution in `app` (`MuteController`):
   tap time, or 10,000 ms if it was missing.
 - `RecordMuted` at the end of an ad period whose sound was muted by TapSkip and that had no
   successful skip: an ad without a "Skip" button, or whose button could not be tapped, played
-  silently.
+  silently. The machine does not know whether `MuteController` actually muted: the app counts
+  `RecordMuted` only if it did during this ad period, not when the user had muted already.
 - Nothing is recorded when YouTube leaves the foreground or the service is paused during an ad.
 - Counters are integers in DataStore; no screen data is attached to them.
 

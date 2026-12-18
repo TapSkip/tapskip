@@ -61,9 +61,11 @@ address shown on the Wireless debugging screen.
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-If the install fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, the APK was signed with another
-debug key than the installed one: each build container may create its own. Uninstall first, which
-also clears the app's data and turns its accessibility service off:
+The debug signing key is created once and kept in the `android-user-home` Docker volume, so
+every debug APK you build installs over the previous one. If the install fails with
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE`, the APK was signed with another key than the installed one:
+built on another computer, or after the volume was deleted. Uninstall first, which also clears the
+app's data and turns its accessibility service off:
 
 ```sh
 adb uninstall io.github.tapskip

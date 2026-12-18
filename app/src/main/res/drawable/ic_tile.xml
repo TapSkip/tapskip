@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tile icon: a forward arrow and a bar, for "skip". Drawn in white: the system tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,5.5L14.5,12L5,18.5Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16,5.5h3v13h-3z" />
+</vector>

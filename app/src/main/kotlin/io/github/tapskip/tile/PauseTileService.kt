@@ -1,5 +1,6 @@
 package io.github.tapskip.tile
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -72,6 +73,9 @@ class PauseTileService : TileService() {
         tile.updateTile()
     }
 
+    // Lint flags the Intent overload, which Android 13 still requires; Android 14 and later take
+    // the PendingIntent one.
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun openApp() {
         val intent =
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -411,10 +411,14 @@ Le service observe le flux DataStore : un changement de réglage s'applique sans
 
 ### 6.2 Tuile (F5)
 
-- `TileService` en mode actif (`META_DATA_ACTIVE_TILE`) : l'appli demande la mise à jour avec
-  `requestListeningState` à chaque changement de `paused`.
+- `TileService` en mode actif (`META_DATA_ACTIVE_TILE`), déclaré comme interrupteur
+  (`META_DATA_TOGGLEABLE_TILE`). Le service d'accessibilité demande la mise à jour avec
+  `requestListeningState` à son démarrage, à son arrêt, et à chaque changement des réglages qu'il
+  observe, `paused` compris, qu'il vienne de la tuile ou de l'écran de l'appli.
 - États : actif, en pause, indisponible (service désactivé dans l'accessibilité). Dans ce dernier
-  cas, un appui ouvre l'appli sur l'écran d'état.
+  cas, un appui ouvre l'appli sur l'écran d'état, après déverrouillage si le téléphone est
+  verrouillé. « Indisponible » s'affiche comme une tuile inactive avec son propre sous-titre, et
+  non comme `Tile.STATE_UNAVAILABLE` : Android ignore les appuis sur une telle tuile.
 - Mise en pause : `paused = true` ; la machine passe en `Paused`, ce qui annule l'appui planifié et
   rétablit le son coupé par TapSkip.
 

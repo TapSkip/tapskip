@@ -69,6 +69,15 @@ internal class SettingsStore(
                 )
             }.distinctUntilChanged()
 
+    /** Whether the onboarding was completed, emitted again on every change. */
+    val onboardingDone: Flow<Boolean> =
+        preferences.map { it[ONBOARDING_DONE] ?: false }.distinctUntilChanged()
+
+    /** Records that the onboarding was completed. */
+    suspend fun setOnboardingDone() {
+        dataStore.edit { it[ONBOARDING_DONE] = true }
+    }
+
     /** Pauses or resumes TapSkip. */
     suspend fun setPaused(paused: Boolean) {
         dataStore.edit { it[PAUSED] = paused }
@@ -134,6 +143,7 @@ internal class SettingsStore(
         val STAT_SKIPPED = longPreferencesKey("statSkipped")
         val STAT_MUTED = longPreferencesKey("statMuted")
         val STAT_SAVED_MS = longPreferencesKey("statSavedMs")
+        val ONBOARDING_DONE = booleanPreferencesKey("onboardingDone")
     }
 }
 

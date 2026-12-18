@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Asked during the onboarding, for the new version notification (F8); the debug build also
+         uses it for the screen capture action. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Lets the app read the installed YouTube version. Not a permission. -->
     <queries>
         <package android:name="com.google.android.youtube" />

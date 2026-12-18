@@ -41,6 +41,36 @@
     <string name="tile_paused">Paused</string>
     <string name="tile_disabled">Off, tap to fix</string>
 
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_retry">Try again</string>
+    <string name="onboarding_later">Later</string>
+    <string name="onboarding_welcome_title">Welcome to TapSkip</string>
+    <string name="onboarding_welcome_text">TapSkip taps the \"Skip\" button of YouTube ads for you, after a short random delay, and mutes the ads until the video resumes.</string>
+    <string name="onboarding_welcome_reads">To do this, it reads the content of the YouTube screen, and the names of the other apps on screen to know whether YouTube is still in front. It never reads the content of other apps.</string>
+    <string name="onboarding_welcome_keeps">TapSkip keeps nothing of what it reads: no video title, no channel, no text. Only the counters of skipped and muted ads stay on your phone.</string>
+    <string name="onboarding_restricted_title">Allow restricted settings</string>
+    <string name="onboarding_restricted_text">Android blocks accessibility services for apps installed from a file. If the TapSkip switch is greyed out in the next step, allow them first.</string>
+    <string name="onboarding_restricted_how">On the App info screen: tap the ⋮ menu at the top, then \"Allow restricted settings\", and confirm. If the menu has no such entry, there is nothing to do.</string>
+    <string name="onboarding_restricted_open">Open App info</string>
+    <string name="onboarding_accessibility_title">Turn on the TapSkip service</string>
+    <string name="onboarding_accessibility_text">In the accessibility settings, open TapSkip (sometimes under \"Installed apps\"), turn it on and accept the warning.</string>
+    <string name="onboarding_accessibility_open">Open accessibility settings</string>
+    <string name="onboarding_accessibility_done">The TapSkip service is on.</string>
+    <string name="onboarding_accessibility_failed">The TapSkip service is still off. If its switch is greyed out, go back one step to allow restricted settings.</string>
+    <string name="onboarding_notifications_title">Notifications</string>
+    <string name="onboarding_notifications_text">TapSkip only uses notifications to announce a new version. TapSkip works the same without them.</string>
+    <string name="onboarding_notifications_allow">Allow notifications</string>
+    <string name="onboarding_notifications_skip">Not now</string>
+    <string name="onboarding_notifications_done">Notifications are allowed.</string>
+    <string name="onboarding_done_title">All set</string>
+    <string name="onboarding_done_text">Watch YouTube as usual: TapSkip takes care of the ads. You can pause it from this app or from a quick settings tile.</string>
+    <string name="onboarding_finish">Start</string>
+    <string name="onboarding_not_done_title">Almost there</string>
+    <string name="onboarding_not_done_text">The TapSkip service is off, so ads will not be skipped. You can turn it on now, or later from the app\'s main screen.</string>
+    <string name="onboarding_finish_anyway">Finish anyway</string>
+
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
     <string name="duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="duration_seconds">%1$d s</string>

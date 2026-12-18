@@ -492,6 +492,10 @@ the result with `expected`. Every fixed bug adds its fixture.
   version (set when the project is created) and the Android SDK (cmdline-tools, platform and
   build-tools for `compileSdk`), repository mounted at `/workspace`, Gradle cache in a named
   volume.
+- Debug signing key: `ANDROID_USER_HOME` points to a second named volume, `android-user-home`,
+  where the Android Gradle Plugin creates the key once. Every debug APK is signed with the same
+  key and installs over the previous one; a new container would otherwise create a new key.
+  Release signing is not affected (§8.3).
 - Command: `docker compose run --rm build ./gradlew assembleDebug`.
 - `compileSdk` and `targetSdk`: latest stable API; `minSdk`: 33. Versions pinned in
   `gradle/libs.versions.toml`.

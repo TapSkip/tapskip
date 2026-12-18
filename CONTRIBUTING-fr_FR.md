@@ -28,7 +28,8 @@ Quand YouTube change son interface, TapSkip ne trouve plus le bouton « Ignorer 
 est en général une modification de [`markers/markers.json`](markers/markers.json), sans toucher au
 code.
 
-1. Installez la version **debug** de TapSkip et lancez une publicité sur YouTube.
+1. Installez la version **debug** de TapSkip et lancez une publicité sur YouTube. La préparation
+   du téléphone et d'`adb` est décrite dans [Tester sur un téléphone](docs/DEVICE-TESTING-fr_FR.md).
 2. Capturez l'écran avec l'action de la notification de debug. Les textes qui ne sont pas des
    repères connus sont remplacés sur le téléphone avant tout enregistrement.
 3. Récupérez la capture :

@@ -53,8 +53,9 @@ sont aussi des entrées (`onPausedChanged`, `onSettingsChanged`) et renvoient un
 ### 2.1 Emplacements
 
 - Source unique dans le dépôt : `markers/markers.json`.
-- Une tâche Gradle le copie dans `app/src/main/assets/markers.json` à chaque build : le fichier
-  intégré à l'APK est toujours celui du dépôt.
+- Une tâche Gradle (`copyMarkers`) le copie à chaque build dans un dossier généré sous
+  `app/build/`, ajouté aux assets de chaque variante : le fichier intégré à l'APK est toujours
+  celui du dépôt, et aucun fichier généré ne se trouve dans les sources.
 - URL distante, fixe dans le code :
   `https://raw.githubusercontent.com/TapSkip/tapskip/main/markers/markers.json`.
   Tout fichier fusionné sur `main` est donc publié : la CI le valide avant (§8.2).

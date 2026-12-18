@@ -53,8 +53,9 @@ the timing rules of §4 therefore live in `core`. Pause and settings changes are
 ### 2.1 Locations
 
 - Single source in the repository: `markers/markers.json`.
-- A Gradle task copies it to `app/src/main/assets/markers.json` on every build: the file bundled
-  in the APK is always the repository's.
+- A Gradle task (`copyMarkers`) copies it on every build into a generated directory under
+  `app/build/`, added to the assets of every variant: the file bundled in the APK is always the
+  repository's, and no generated file sits in the source tree.
 - Remote URL, fixed in the code:
   `https://raw.githubusercontent.com/TapSkip/tapskip/main/markers/markers.json`.
   Any file merged into `main` is therefore published: CI validates it first (§8.2).

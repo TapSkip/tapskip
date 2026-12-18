@@ -34,6 +34,10 @@
     <string name="about_report_issue">Signaler un problème</string>
     <string name="about_license">Licence (GPLv3)</string>
 
+    <string name="tile_active">Actif</string>
+    <string name="tile_paused">En pause</string>
+    <string name="tile_disabled">Désactivé, touchez pour corriger</string>
+
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
     <string name="duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="duration_seconds">%1$d s</string>

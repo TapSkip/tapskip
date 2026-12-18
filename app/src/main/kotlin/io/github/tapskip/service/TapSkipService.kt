@@ -9,6 +9,7 @@ import android.view.accessibility.AccessibilityEvent
 import io.github.tapskip.core.state.Action
 import io.github.tapskip.debug.DebugTools
 import io.github.tapskip.settings.SettingsStore
+import io.github.tapskip.tile.PauseTileService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -92,9 +93,12 @@ class TapSkipService : AccessibilityService() {
                     }
                     settings.serviceSettings.collect { value ->
                         handler.post { engine.onSettings(value) }
+                        // The pause may have changed from the app's screen.
+                        PauseTileService.requestUpdate(this@TapSkipService)
                     }
                 }
             debugTools.start()
+            PauseTileService.requestUpdate(this@TapSkipService)
         }
 
         fun stop() {
@@ -105,6 +109,7 @@ class TapSkipService : AccessibilityService() {
             // Restores the sound before the queue closes; the queue then ends by itself.
             jobs.trySend { mute.restore() }
             jobs.close()
+            PauseTileService.requestUpdate(this@TapSkipService)
         }
 
         private suspend fun perform(

@@ -1,0 +1,106 @@
+package io.github.tapskip.settings
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import io.github.tapskip.core.state.MachineSettings
+import io.github.tapskip.core.tap.DelayRange
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import java.io.IOException
+
+private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore("settings")
+
+/**
+ * The settings and state of TapSkip kept in DataStore Preferences.
+ *
+ * Only the keys the accessibility service needs exist so far; a missing or unreadable value
+ * reads as its default.
+ *
+ * @param context Any context of the app.
+ */
+internal class SettingsStore(
+    context: Context,
+) {
+    private val dataStore = context.applicationContext.settingsDataStore
+
+    private val preferences: Flow<Preferences> =
+        dataStore.data.catch { error ->
+            // A corrupted file must not stop the service: run on the defaults.
+            if (error is IOException) emit(emptyPreferences()) else throw error
+        }
+
+    /** What the service depends on, emitted again on every change. */
+    val serviceSettings: Flow<ServiceSettings> =
+        preferences
+            .map { prefs ->
+                ServiceSettings(
+                    paused = prefs[PAUSED] ?: false,
+                    machine =
+                        MachineSettings(
+                            muteEnabled = prefs[MUTE_ENABLED] ?: true,
+                            delayRange = delayRange(prefs),
+                        ),
+                )
+            }.distinctUntilChanged()
+
+    /** Whether the media sound is currently muted by TapSkip, to restore it after a crash. */
+    suspend fun mutedByTapSkip(): Boolean = preferences.first()[MUTED_BY_TAPSKIP] ?: false
+
+    /** Saves whether the media sound is currently muted by TapSkip. */
+    suspend fun setMutedByTapSkip(muted: Boolean) {
+        dataStore.edit { it[MUTED_BY_TAPSKIP] = muted }
+    }
+
+    /** Counts one skipped ad and the time it saved. */
+    suspend fun recordSkip(savedMs: Long) {
+        dataStore.edit {
+            it[STAT_SKIPPED] = (it[STAT_SKIPPED] ?: 0L) + 1
+            it[STAT_SAVED_MS] = (it[STAT_SAVED_MS] ?: 0L) + savedMs
+        }
+    }
+
+    /** Counts one ad played with the sound muted and not skipped. */
+    suspend fun recordMuted() {
+        dataStore.edit { it[STAT_MUTED] = (it[STAT_MUTED] ?: 0L) + 1 }
+    }
+
+    private fun delayRange(prefs: Preferences): DelayRange {
+        val min = prefs[DELAY_MIN_MS]?.toLong() ?: DelayRange.DEFAULT.minMs
+        val max = prefs[DELAY_MAX_MS]?.toLong() ?: DelayRange.DEFAULT.maxMs
+        // A stored range the setting could not have produced falls back to the default.
+        val valid = min in 0..DelayRange.MAX_MS && max in min..DelayRange.MAX_MS
+        return if (valid) DelayRange(min, max) else DelayRange.DEFAULT
+    }
+
+    private companion object {
+        val PAUSED = booleanPreferencesKey("paused")
+        val MUTE_ENABLED = booleanPreferencesKey("muteEnabled")
+        val DELAY_MIN_MS = intPreferencesKey("delayMinMs")
+        val DELAY_MAX_MS = intPreferencesKey("delayMaxMs")
+        val MUTED_BY_TAPSKIP = booleanPreferencesKey("mutedByTapSkip")
+        val STAT_SKIPPED = longPreferencesKey("statSkipped")
+        val STAT_MUTED = longPreferencesKey("statMuted")
+        val STAT_SAVED_MS = longPreferencesKey("statSavedMs")
+    }
+}
+
+/**
+ * The settings the accessibility service applies.
+ *
+ * @property paused Whether the user paused TapSkip.
+ * @property machine The settings of the state machine.
+ */
+internal data class ServiceSettings(
+    val paused: Boolean,
+    val machine: MachineSettings,
+)

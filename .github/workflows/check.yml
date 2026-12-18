@@ -22,6 +22,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The whole history: validateMarkers compares the marker file with the target branch
+          # or the previous commit.
+          fetch-depth: 0
+
+      # The build image has no git: extract the reference marker file here, inside the
+      # workspace that compose mounts. No file there means the marker file is new.
+      - name: Extract the reference marker file
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            reference="origin/$GITHUB_BASE_REF"
+          else
+            reference="HEAD~1"
+          fi
+          mkdir -p build
+          git show "$reference:markers/markers.json" > build/markers-reference.json \
+            || rm -f build/markers-reference.json
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -53,7 +69,10 @@ jobs:
           restore-keys: gradle-
 
       - name: Run the full check
-        run: docker compose run --rm -T build ./gradlew check koverVerify --console=plain
+        run: >-
+          docker compose run --rm -T
+          -e MARKERS_REFERENCE=/workspace/build/markers-reference.json
+          build ./gradlew check koverVerify --console=plain
 
       # The container runs as root: give the files back to the runner user so that the cache
       # and artifact steps can read them.

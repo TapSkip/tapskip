@@ -27,6 +27,10 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // The fixtures are scanned with the marker file of the repository, the one bundled in the APK.
+    val markers = rootProject.layout.projectDirectory.file("markers/markers.json")
+    inputs.file(markers).withPropertyName("markers")
+    systemProperty("tapskip.markers", markers.asFile.absolutePath)
 }
 
 kover {

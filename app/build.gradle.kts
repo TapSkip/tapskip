@@ -1,3 +1,6 @@
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -39,6 +42,38 @@ android {
 
     buildFeatures {
         compose = true
+    }
+}
+
+/** Copies `markers/markers.json`, the single source of the marker file, into the APK's assets. */
+abstract class CopyMarkers : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val markers: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val directory = outputDirectory.get().asFile
+        directory.deleteRecursively()
+        directory.mkdirs()
+        markers.get().asFile.copyTo(directory.resolve("markers.json"))
+    }
+}
+
+val copyMarkers =
+    tasks.register<CopyMarkers>("copyMarkers") {
+        markers.set(rootProject.layout.projectDirectory.file("markers/markers.json"))
+    }
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            copyMarkers,
+            CopyMarkers::outputDirectory,
+        )
     }
 }
 

@@ -1,5 +1,7 @@
+import com.android.build.api.artifact.SingleArtifact
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
+import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
     alias(libs.plugins.android.application)
@@ -68,12 +70,84 @@ val copyMarkers =
         markers.set(rootProject.layout.projectDirectory.file("markers/markers.json"))
     }
 
+/**
+ * Fails if the permissions of the merged release manifest differ from the list of
+ * docs/TECHNICAL.md §6.5: a library update cannot add a permission unnoticed.
+ */
+abstract class CheckPermissions : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val manifest: RegularFileProperty
+
+    @get:Input
+    abstract val expected: SetProperty<String>
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        val document =
+            DocumentBuilderFactory
+                .newInstance()
+                .apply { isNamespaceAware = true }
+                .newDocumentBuilder()
+                .parse(manifest.get().asFile)
+
+        fun names(tag: String): Set<String> {
+            val nodes = document.getElementsByTagName(tag)
+            return (0 until nodes.length)
+                .map { index ->
+                    (nodes.item(index) as org.w3c.dom.Element)
+                        .getAttributeNS("http://schemas.android.com/apk/res/android", "name")
+                }.toSortedSet()
+        }
+        val used = names("uses-permission")
+        val declared = names("permission")
+        val wanted = expected.get().toSortedSet()
+        val problems =
+            buildList {
+                (used - wanted).forEach { add("unexpected permission: $it") }
+                (wanted - used).forEach { add("missing permission: $it") }
+                declared.forEach { add("unexpected permission declaration: $it") }
+            }
+        if (problems.isNotEmpty()) {
+            throw GradleException(
+                "The release manifest does not match docs/TECHNICAL.md §6.5:\n" +
+                    problems.joinToString("\n"),
+            )
+        }
+        report.get().asFile.writeText(used.joinToString("\n", postfix = "\n"))
+    }
+}
+
+val checkPermissions =
+    tasks.register<CheckPermissions>("checkPermissions") {
+        // docs/TECHNICAL.md §6.5, without INTERNET until a feature that needs it exists.
+        expected.set(
+            setOf(
+                "android.permission.POST_NOTIFICATIONS",
+                "android.permission.ACCESS_NETWORK_STATE",
+                "android.permission.RECEIVE_BOOT_COMPLETED",
+                "android.permission.WAKE_LOCK",
+            ),
+        )
+        report.set(layout.buildDirectory.file("reports/permissions/release.txt"))
+    }
+
+tasks.named("check") { dependsOn(checkPermissions) }
+
 androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(
             copyMarkers,
             CopyMarkers::outputDirectory,
         )
+        if (variant.buildType == "release") {
+            checkPermissions.configure {
+                manifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+            }
+        }
     }
 }
 

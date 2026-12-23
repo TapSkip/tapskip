@@ -5,7 +5,8 @@
 TapSkip automatically taps the "Skip" button of ads in the official YouTube app for Android, and
 mutes ads while they play. You keep the official app, your Google account and its updates.
 
-> **Status:** in development. No release has been published yet.
+> **Status:** first versions. TapSkip has only been tested on a few YouTube versions and phones so
+> far: if something does not work, please [report it](https://github.com/TapSkip/tapskip/issues).
 
 ## What it does
 

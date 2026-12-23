@@ -34,6 +34,10 @@ public data class SemanticVersion(
             return code.toInt()
         }
 
+    /** The release tag of this version, in the `vX.Y.Z` format read by [parseTag]. */
+    public val tag: String
+        get() = "v$this"
+
     override fun compareTo(other: SemanticVersion): Int = COMPARATOR.compare(this, other)
 
     override fun toString(): String = "$major.$minor.$patch"

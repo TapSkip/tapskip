@@ -13,7 +13,7 @@ code, la [conception technique](docs/TECHNICAL-fr_FR.md).
 
 Ouvrez une [issue](https://github.com/TapSkip/tapskip/issues), en anglais si possible, avec :
 
-- la version de TapSkip (écran Réglages) et celle des repères ;
+- la version de TapSkip et celle des repères (« À propos », en bas de l'écran principal) ;
 - la version de YouTube (Paramètres Android → Applications → YouTube) ;
 - la version d'Android et le modèle du téléphone ;
 - la langue de YouTube ;

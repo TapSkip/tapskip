@@ -69,9 +69,9 @@ puis le réinstaller. Si elle est volée, quelqu'un d'autre peut signer de fauss
 
 1. Dans une pull request vers `dev`, changez `versionMajor`, `versionMinor` et `versionPatch` dans
    [app/build.gradle.kts](../app/build.gradle.kts). Chaque version doit être supérieure à la
-   précédente. Avant la première version, mettez aussi à jour la ligne « Statut » du README.
-2. Testez la version debug sur un téléphone avec la dernière version de YouTube
-   (voir [DEVICE-TESTING-fr_FR.md](DEVICE-TESTING-fr_FR.md)).
+   précédente.
+2. Déroulez la [liste de contrôle](#6-liste-de-contrôle-avant-une-version) sur un téléphone, avec la
+   version debug (voir [DEVICE-TESTING-fr_FR.md](DEVICE-TESTING-fr_FR.md)).
 3. Fusionnez `dev` dans `main` avec un commit de fusion, et attendez ses vérifications.
 
 ## 4. La publier
@@ -107,3 +107,29 @@ puis le réinstaller. Si elle est volée, quelqu'un d'autre peut signer de fauss
   `release`, ou est faux.
 - **Après la publication :** publiez une version supérieure avec la correction. Supprimer une
   release ne la retire pas des téléphones, et Android refuse de revenir à une version inférieure.
+
+## 6. Liste de contrôle avant une version
+
+Sur un vrai téléphone, avec la dernière version de YouTube. Indiquez le téléphone, la version
+d'Android et celle de YouTube dans les notes de version. Si un point échoue, ne publiez pas.
+
+**Publicités**
+
+- [ ] Une publicité avec un bouton « Ignorer » est passée, en portrait et en plein écran. Sur
+      20 publicités, au moins 19 le sont.
+- [ ] Le son est coupé pendant la publicité et revient avec la vidéo, même après deux publicités
+      de suite.
+- [ ] Une publicité sans bouton « Ignorer » passe en silence, et le son revient.
+- [ ] Un son que vous aviez coupé vous-même avant la publicité reste coupé après.
+- [ ] Quitter YouTube pendant une publicité rétablit le son.
+- [ ] Rien n'est touché ni coupé pendant une vidéo sans publicité.
+
+**Appli**
+
+- [ ] Après `adb shell pm clear io.github.tapskip`, l'accueil mène à un service qui fonctionne.
+- [ ] La pause depuis l'appli ou la tuile arrête les appuis, et la reprise les relance.
+- [ ] La tuile ouvre l'appli quand le service est désactivé.
+- [ ] Chaque réglage garde sa valeur après un redémarrage du téléphone, et le service refonctionne.
+- [ ] Les écrans sont lisibles en français et en anglais, en thème clair et sombre, avec la plus
+      grande taille de police, et utilisables avec TalkBack.
+- [ ] Avec « Connexions réseau » activé, « À propos » affiche les derniers repères dans la journée.

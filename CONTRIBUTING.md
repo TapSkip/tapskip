@@ -12,7 +12,7 @@ code, the [technical design](docs/TECHNICAL.md).
 
 Open an [issue](https://github.com/TapSkip/tapskip/issues) and include:
 
-- TapSkip version (Settings screen) and markers version;
+- TapSkip version and markers version (at the bottom of TapSkip's main screen, "About");
 - YouTube version (Android settings → Apps → YouTube);
 - Android version and phone model;
 - YouTube's language;

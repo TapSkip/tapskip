@@ -67,8 +67,7 @@ again. If it is stolen, someone else can sign fake updates.
 
 1. In a pull request to `dev`, set `versionMajor`, `versionMinor` and `versionPatch` in
    [app/build.gradle.kts](../app/build.gradle.kts). Each version must be higher than the last one.
-   Before the first version, also update the "Status" line of the README.
-2. Test the debug build on a phone with the latest YouTube version
+2. Go through the [checklist](#6-checklist-before-a-version) on a phone, with the debug build
    (see [DEVICE-TESTING.md](DEVICE-TESTING.md)).
 3. Merge `dev` into `main` with a merge commit, and wait for its checks.
 
@@ -103,3 +102,28 @@ again. If it is stolen, someone else can sign fake updates.
   environment, or wrong.
 - **After publishing:** publish a higher version with the fix. Deleting a release does not remove
   it from the phones, and Android refuses to go back to a lower version.
+
+## 6. Checklist before a version
+
+On a real phone, with the latest YouTube version. Note the phone, the Android version and the
+YouTube version in the release notes. If an item fails, do not release.
+
+**Ads**
+
+- [ ] An ad with a "Skip" button is skipped, in portrait and in full screen. Over 20 ads, at least
+      19 are.
+- [ ] The sound is muted during the ad and comes back with the video, also after two ads in a row.
+- [ ] An ad without a "Skip" button plays muted, and the sound comes back.
+- [ ] Sound that you muted yourself before the ad stays muted after it.
+- [ ] Leaving YouTube during an ad brings the sound back.
+- [ ] Nothing is tapped or muted during a video without ads.
+
+**App**
+
+- [ ] After `adb shell pm clear io.github.tapskip`, the onboarding leads to a working service.
+- [ ] Pausing from the app or from the tile stops the taps, and resuming starts them again.
+- [ ] The tile opens the app when the service is off.
+- [ ] Every setting keeps its value after a restart of the phone, and the service works again.
+- [ ] The screens are readable in French and in English, in light and dark theme, with the largest
+      font size, and can be used with TalkBack.
+- [ ] With "Network connections" on, "About" shows the latest markers within a day.

@@ -6,7 +6,9 @@ TapSkip touche automatiquement le bouton « Ignorer » des publicités dans l'ap
 officielle pour Android, et coupe le son des publicités pendant qu'elles passent. Vous gardez
 l'application officielle, votre compte Google et ses mises à jour.
 
-> **Statut :** en développement. Aucune version n'a encore été publiée.
+> **Statut :** premières versions. TapSkip n'a encore été testé que sur peu de versions de YouTube
+> et de téléphones : si quelque chose ne marche pas,
+> [signalez-le](https://github.com/TapSkip/tapskip/issues).
 
 ## Ce que fait TapSkip
 

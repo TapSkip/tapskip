@@ -7,11 +7,13 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.net.toUri
+import io.github.tapskip.network.MarkersWorker
 import io.github.tapskip.service.MarkersLoader
 import io.github.tapskip.service.ServiceStatus
 import io.github.tapskip.settings.SettingsStore
@@ -51,15 +53,18 @@ class MainActivity : ComponentActivity() {
                             onOpenAccessibilitySettings = ::openAccessibilitySettings,
                             onFinish = { scope.launch { settings.setOnboardingDone() } },
                         )
-                    true ->
+                    true -> {
+                        // Also while the service is off; not before the onboarding has said it.
+                        LaunchedEffect(Unit) { MarkersWorker.followSetting(this@MainActivity) }
                         MainScreen(
                             settings = settings,
                             serviceEnabled = serviceEnabled.value,
                             appVersion = appVersion,
-                            loadMarkersVersion = { MarkersLoader(this).load()?.markersVersion },
+                            loadMarkers = { MarkersLoader(this@MainActivity).load() },
                             onOpenAccessibilitySettings = ::openAccessibilitySettings,
                             onOpenLink = { url -> open(Intent(Intent.ACTION_VIEW, url.toUri())) },
                         )
+                    }
                 }
             }
         }

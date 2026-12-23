@@ -163,12 +163,23 @@ Ce n'est pas une permission.
 ### 2.5 Téléchargement (F6)
 
 - `PeriodicWorkRequest` de 24 h, contrainte `NetworkType.CONNECTED`, nom unique, politique `KEEP`.
+  Programmé au démarrage du service et à l'ouverture de l'écran principal, c'est-à-dire
+  après l'accueil.
 - `HttpURLConnection`, HTTPS uniquement, délais de connexion et de lecture de 10 s,
   en-tête `If-None-Match` avec l'ETag précédent : une réponse `304` ne coûte presque rien.
-- Fichier valide : écrit dans un fichier temporaire puis renommé (écriture atomique), ETag et date
-  enregistrés, service prévenu. Fichier invalide : ignoré, le cache précédent reste.
+  L'ETag n'est envoyé que si le fichier téléchargé existe encore : sinon, une réponse `304` ne
+  laisserait rien à utiliser.
+- Les redirections ne sont pas suivies. Le `User-Agent` est `TapSkip` : celui d'Android par défaut
+  donne le modèle du téléphone et la version du système.
+- Fichier valide : écrit dans un fichier temporaire puis renommé (écriture atomique), ETag
+  enregistré, service et écran principal prévenus. Fichier invalide : ignoré, le cache
+  précédent reste.
 - Rien n'est fait si le réglage « Connexions réseau » est désactivé : le travail est annulé et le
   worker vérifie aussi le réglage au lancement.
+- Une connexion par jour au plus : une vérification en échec n'est pas retentée avant le lendemain.
+  La date (`markersCheckedAt`) est enregistrée à chaque tentative, même en échec, et fixe le délai
+  initial du travail : désactiver puis réactiver le réglage ne provoque pas de seconde connexion
+  le même jour.
 
 ## 3. Lecture de l'écran
 
@@ -458,7 +469,7 @@ Le service observe le flux DataStore : un changement de réglage s'applique sans
 
 | Permission | Origine | Usage |
 | --- | --- | --- |
-| `INTERNET` | déclarée | F6, F8 ; ajoutée avec la première des deux |
+| `INTERNET` | déclarée | F6, F8 |
 | `POST_NOTIFICATIONS` | déclarée | F8, demandée à l'exécution |
 | `BIND_ACCESSIBILITY_SERVICE` | protège le service | F1 |
 | `BIND_QUICK_SETTINGS_TILE` | protège la tuile | F5 |

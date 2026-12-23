@@ -159,12 +159,20 @@ This is not a permission.
 ### 2.5 Download (F6)
 
 - 24 h `PeriodicWorkRequest`, `NetworkType.CONNECTED` constraint, unique name, `KEEP` policy.
+  Scheduled when the service starts and when the main screen opens, that is after
+  the onboarding.
 - `HttpURLConnection`, HTTPS only, 10 s connect and read timeouts, `If-None-Match` header with
-  the previous ETag: a `304` response costs almost nothing.
-- Valid file: written to a temporary file then renamed (atomic write), ETag and date saved,
-  service notified. Invalid file: ignored, the previous cache stays.
+  the previous ETag: a `304` response costs almost nothing. The ETag is sent only if the
+  downloaded file still exists: otherwise a `304` would leave nothing to use.
+- Redirects are not followed. The `User-Agent` is `TapSkip`: Android's default one names the phone
+  model and the system version.
+- Valid file: written to a temporary file then renamed (atomic write), ETag saved, service and
+  main screen notified. Invalid file: ignored, the previous cache stays.
 - Nothing happens if the "Network connections" setting is off: the work is cancelled and the
   worker also checks the setting when it starts.
+- At most one connection a day: a failed check is not retried before the next day. The date
+  (`markersCheckedAt`) is saved at every attempt, even a failed one, and sets the initial delay of
+  the work: turning the setting off and on again does not connect a second time the same day.
 
 ## 3. Reading the screen
 
@@ -438,7 +446,7 @@ The service observes the DataStore flow: a settings change applies without a res
 
 | Permission | Origin | Use |
 | --- | --- | --- |
-| `INTERNET` | declared | F6, F8; added with the first of them |
+| `INTERNET` | declared | F6, F8 |
 | `POST_NOTIFICATIONS` | declared | F8, requested at runtime |
 | `BIND_ACCESSIBILITY_SERVICE` | protects the service | F1 |
 | `BIND_QUICK_SETTINGS_TILE` | protects the tile | F5 |

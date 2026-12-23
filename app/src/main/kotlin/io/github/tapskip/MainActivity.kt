@@ -13,7 +13,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.net.toUri
-import io.github.tapskip.network.MarkersWorker
+import io.github.tapskip.network.AppVersion
+import io.github.tapskip.network.DailyWork
 import io.github.tapskip.service.MarkersLoader
 import io.github.tapskip.service.ServiceStatus
 import io.github.tapskip.settings.SettingsStore
@@ -31,7 +32,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val settings = SettingsStore(this)
-        val appVersion = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        val appVersion = AppVersion.name(this)
         setContent {
             TapSkipTheme {
                 val onboardingDone by settings.onboardingDone.collectAsState(initial = null)
@@ -55,7 +56,7 @@ class MainActivity : ComponentActivity() {
                         )
                     true -> {
                         // Also while the service is off; not before the onboarding has said it.
-                        LaunchedEffect(Unit) { MarkersWorker.followSetting(this@MainActivity) }
+                        LaunchedEffect(Unit) { DailyWork.followSetting(this@MainActivity) }
                         MainScreen(
                             settings = settings,
                             serviceEnabled = serviceEnabled.value,

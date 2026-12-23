@@ -1,12 +1,7 @@
 package io.github.tapskip.network
 
 import android.content.Context
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.tapskip.core.markers.RemoteMarkers
 import io.github.tapskip.core.markers.RemoteMarkersResult
@@ -16,9 +11,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.net.URL
-import java.util.concurrent.TimeUnit
-import javax.net.ssl.HttpsURLConnection
 
 /**
  * Downloads the marker file from the TapSkip repository once a day (F6).
@@ -52,59 +44,23 @@ internal class MarkersWorker(
     }
 
     private fun download(etag: String?): RemoteMarkersResult {
-        val connection = URL(MARKERS_URL).openConnection() as HttpsURLConnection
-        try {
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            connection.instanceFollowRedirects = false
-            // The default value names the phone model and the Android version.
-            connection.setRequestProperty("User-Agent", "TapSkip")
-            if (etag != null) connection.setRequestProperty("If-None-Match", etag)
-            return RemoteMarkers.read(
+        val headers =
+            buildMap {
+                // The default value names the phone model and the Android version.
+                put("User-Agent", "TapSkip")
+                if (etag != null) put("If-None-Match", etag)
+            }
+        return GitHubConnection.get(MARKERS_URL, headers) { connection ->
+            RemoteMarkers.read(
                 status = connection.responseCode,
                 etag = connection.getHeaderField("ETag"),
                 body = connection::getInputStream,
             )
-        } finally {
-            connection.disconnect()
         }
     }
 
-    companion object {
-        private const val MARKERS_URL =
+    private companion object {
+        const val MARKERS_URL =
             "https://raw.githubusercontent.com/TapSkip/tapskip/main/markers/markers.json"
-        private const val WORK_NAME = "markers"
-        private const val TIMEOUT_MS = 10_000
-
-        /** Keeps the daily check scheduled while the network setting is on, cancels it otherwise. */
-        suspend fun followSetting(context: Context) {
-            val settings = SettingsStore(context)
-            settings.networkEnabled.collect { enabled ->
-                val workManager = WorkManager.getInstance(context)
-                if (enabled) {
-                    val delayMs =
-                        RemoteMarkers.nextCheckDelayMs(
-                            settings.markersCheckedAt(),
-                            System.currentTimeMillis(),
-                        )
-                    workManager.enqueueUniquePeriodicWork(
-                        WORK_NAME,
-                        ExistingPeriodicWorkPolicy.KEEP,
-                        request(delayMs),
-                    )
-                } else {
-                    workManager.cancelUniqueWork(WORK_NAME)
-                }
-            }
-        }
-
-        private fun request(delayMs: Long) =
-            PeriodicWorkRequestBuilder<MarkersWorker>(
-                RemoteMarkers.CHECK_INTERVAL_MS,
-                TimeUnit.MILLISECONDS,
-            ).setConstraints(
-                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build(),
-            ).setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
-                .build()
     }
 }

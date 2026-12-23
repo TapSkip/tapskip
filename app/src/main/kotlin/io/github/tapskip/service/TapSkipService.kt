@@ -8,7 +8,7 @@ import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import io.github.tapskip.core.state.Action
 import io.github.tapskip.debug.DebugTools
-import io.github.tapskip.network.MarkersWorker
+import io.github.tapskip.network.DailyWork
 import io.github.tapskip.settings.SettingsStore
 import io.github.tapskip.tile.PauseTileService
 import kotlinx.coroutines.CoroutineScope
@@ -96,7 +96,7 @@ class TapSkipService : AccessibilityService() {
                             handler.post { engine.onMarkers(markers) }
                         }
                     }
-                    launch { MarkersWorker.followSetting(this@TapSkipService) }
+                    launch { DailyWork.followSetting(this@TapSkipService) }
                     settings.serviceSettings.collect { value ->
                         handler.post { engine.onSettings(value) }
                         // The pause may have changed from the app's screen.

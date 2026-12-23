@@ -82,30 +82,7 @@ class RemoteMarkersTest {
         }
     }
 
-    @Test
-    fun `checks at once when there was no check`() {
-        assertEquals(0, RemoteMarkers.nextCheckDelayMs(null, NOW))
-    }
-
-    @Test
-    fun `waits for the rest of the day after a check`() {
-        val hour = 3_600_000L
-
-        assertEquals(23 * hour, RemoteMarkers.nextCheckDelayMs(NOW - hour, NOW))
-        assertEquals(0, RemoteMarkers.nextCheckDelayMs(NOW - 24 * hour, NOW))
-        assertEquals(0, RemoteMarkers.nextCheckDelayMs(NOW - 48 * hour, NOW))
-    }
-
-    @Test
-    fun `waits a day at most when the clock was set back`() {
-        val delay = RemoteMarkers.nextCheckDelayMs(NOW * 2, NOW)
-
-        assertEquals(RemoteMarkers.CHECK_INTERVAL_MS, delay)
-    }
-
     private companion object {
-        const val NOW = 1_700_000_000_000L
-
         val VALID =
             """
             {

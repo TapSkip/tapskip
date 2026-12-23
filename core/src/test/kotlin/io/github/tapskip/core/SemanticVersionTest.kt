@@ -68,4 +68,10 @@ class SemanticVersionTest {
     fun `toString gives the X dot Y dot Z form`() {
         assertEquals("1.2.3", SemanticVersion(1, 2, 3).toString())
     }
+
+    @Test
+    fun `tag gives the form that parseTag reads`() {
+        assertEquals("v1.2.3", SemanticVersion(1, 2, 3).tag)
+        assertEquals(SemanticVersion(1, 2, 3), SemanticVersion.parseTag("v1.2.3"))
+    }
 }

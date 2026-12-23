@@ -581,15 +581,24 @@ Les tests instrumentés (démarrage du service, geste sur un écran de test, tui
 
 ### 8.3 Releases
 
-Déclenchées par un tag `vX.Y.Z` :
+Déclenchées par un tag `vX.Y.Z`, après approbation de l'exécution par le mainteneur :
 
-1. contrôle que le tag correspond à `versionName` ;
-2. `./gradlew assembleRelease` ;
-3. signature : la clé est décodée depuis le secret `SIGNING_KEYSTORE_BASE64` dans un fichier
-   temporaire, avec `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD` ;
-   le fichier est supprimé à la fin du job ;
-4. `apksigner verify` ;
-5. release GitHub avec l'APK, son empreinte SHA-256 et les notes de version.
+1. contrôle que le tag est sur `main` ;
+2. `./gradlew check koverVerify assembleRelease`, sans aucun secret ;
+3. contrôle que le paquet et la version lus dans l'APK correspondent au tag ;
+4. signature avec `apksigner`, dans un conteneur à part, sans réseau, après la compilation Gradle :
+   la clé est décodée depuis le secret `SIGNING_KEYSTORE_BASE64` en mémoire uniquement (tmpfs),
+   avec `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`. Aucun plugin ni
+   bibliothèque ne peut la lire, et elle disparaît avec le conteneur ;
+5. `apksigner verify` ;
+6. release GitHub en **brouillon** avec l'APK, son empreinte SHA-256 et des notes de version
+   générées. Le mainteneur réécrit les notes, teste l'APK et publie à la main : d'ici là, la
+   vérification des mises à jour (§6.3) ne la voit pas.
+
+Les quatre secrets appartiennent à un environnement GitHub `release`, limité aux tags `v*` : un
+workflow lancé depuis une branche ne peut pas les lire. Aucun cache n'est utilisé, car un autre
+workflow aurait pu y écrire. Les scripts sont dans `scripts/release/`, et les étapes du mainteneur
+dans [RELEASING-fr_FR.md](RELEASING-fr_FR.md).
 
 ## 9. Dépendances proposées
 

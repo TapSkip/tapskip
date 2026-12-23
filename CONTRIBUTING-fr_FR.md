@@ -139,8 +139,9 @@ mainteneur traduira.
 
 ## Releases
 
-Le mainteneur fusionne `dev` dans `main`, rédige les notes de version à partir des commits et crée
-le tag `vX.Y.Z`. La CI compile, signe et publie alors l'APK.
+Le mainteneur fusionne `dev` dans `main` et crée le tag `vX.Y.Z`. La CI compile et signe alors
+l'APK, et prépare la release en brouillon. Le mainteneur complète les notes de version et la publie.
+Voir [docs/RELEASING-fr_FR.md](docs/RELEASING-fr_FR.md).
 
 ## Licence
 

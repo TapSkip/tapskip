@@ -129,8 +129,9 @@ request. If you do not speak French, say so in the pull request and the maintain
 
 ## Releases
 
-The maintainer merges `dev` into `main`, writes the release notes from the commits and creates
-the `vX.Y.Z` tag. CI then builds, signs and publishes the APK.
+The maintainer merges `dev` into `main` and creates the `vX.Y.Z` tag. CI then builds and signs the
+APK, and prepares the release as a draft. The maintainer completes the release notes and publishes
+it. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License
 

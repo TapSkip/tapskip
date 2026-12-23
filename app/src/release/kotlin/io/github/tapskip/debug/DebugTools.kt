@@ -18,5 +18,8 @@ internal class DebugTools(
     fun start() = Unit
 
     /** Does nothing in the release build. */
+    fun onEvent() = Unit
+
+    /** Does nothing in the release build. */
     fun stop() = Unit
 }

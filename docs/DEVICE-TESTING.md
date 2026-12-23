@@ -81,7 +81,8 @@ file manager is: before its accessibility service can be enabled, open App info 
 2. For the debug capture, allow notifications: App info → TapSkip → Notifications. Without them,
    the capture notification does not show.
 
-The debug build shows a permanent "TapSkip debug" notification while the service runs.
+The debug build shows a permanent "TapSkip debug" notification while the service runs. If it is
+swiped away, or if notifications are allowed later, it comes back as soon as YouTube is on screen.
 
 ## 6. Capture YouTube screens
 

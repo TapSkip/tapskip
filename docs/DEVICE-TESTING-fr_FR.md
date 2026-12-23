@@ -88,6 +88,8 @@ ouvrez Infos sur l'appli → TapSkip → menu ⋮ → **Autoriser les paramètre
 
 La version debug affiche une notification permanente « TapSkip débogage » tant que le service
 tourne.
+Si vous la balayez, ou si vous autorisez les notifications plus tard, elle revient dès que YouTube
+est à l'écran.
 
 ## 6. Capturer des écrans de YouTube
 

@@ -1,10 +1,6 @@
 package io.github.tapskip.debug
 
-import android.Manifest
 import android.accessibilityservice.AccessibilityService
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -12,9 +8,8 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.widget.Toast
-import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import io.github.tapskip.R
 import io.github.tapskip.core.fixture.Anonymizer
 import io.github.tapskip.core.fixture.Fixture
@@ -36,7 +31,8 @@ internal class DebugTools(
     private val service: AccessibilityService,
 ) {
     private val handler = Handler(Looper.getMainLooper())
-    private val notificationManager = service.getSystemService(NotificationManager::class.java)
+    private val notification = CaptureNotification(service)
+    private var lastCheckAtMs = 0L
     private val receiver =
         object : BroadcastReceiver() {
             override fun onReceive(
@@ -52,48 +48,26 @@ internal class DebugTools(
     fun start() {
         service.registerReceiver(
             receiver,
-            IntentFilter(ACTION_CAPTURE),
+            IntentFilter(CaptureNotification.ACTION_CAPTURE),
             Context.RECEIVER_NOT_EXPORTED,
         )
-        notificationManager.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID,
-                service.getString(R.string.debug_channel_name),
-                NotificationManager.IMPORTANCE_LOW,
-            ),
-        )
-        // Without the permission, granted in the app's settings, there is simply no action.
-        if (ContextCompat.checkSelfPermission(service, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationManager.notify(NOTIFICATION_ID, notification())
-        }
+        notification.showIfMissing()
+    }
+
+    /** Puts the capture notification back if it went missing, checked every 2 s at most. */
+    fun onEvent() {
+        val now = SystemClock.uptimeMillis()
+        if (now - lastCheckAtMs < CHECK_INTERVAL_MS) return
+        lastCheckAtMs = now
+        notification.showIfMissing()
     }
 
     /** Removes the notification and cancels a pending capture. */
     fun stop() {
         handler.removeCallbacksAndMessages(null)
         service.unregisterReceiver(receiver)
-        notificationManager.cancel(NOTIFICATION_ID)
+        notification.cancel()
     }
-
-    private fun notification() =
-        NotificationCompat
-            .Builder(service, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
-            .setContentTitle(service.getString(R.string.debug_notification_title))
-            .setContentText(service.getString(R.string.debug_notification_text))
-            .setOngoing(true)
-            .addAction(
-                0,
-                service.getString(R.string.debug_action_capture),
-                PendingIntent.getBroadcast(
-                    service,
-                    0,
-                    Intent(ACTION_CAPTURE).setPackage(service.packageName),
-                    PendingIntent.FLAG_IMMUTABLE,
-                ),
-            ).build()
 
     private fun capture() {
         val root = NodeCapture.youTubeRoot(service.windows)
@@ -127,9 +101,7 @@ internal class DebugTools(
     }
 
     private companion object {
-        const val ACTION_CAPTURE = "io.github.tapskip.debug.CAPTURE"
-        const val CHANNEL_ID = "debug"
-        const val NOTIFICATION_ID = 1
+        const val CHECK_INTERVAL_MS = 2_000L
         const val CAPTURE_DELAY_MS = 3_000L
         const val FIXTURES_DIRECTORY = "fixtures"
         const val UNKNOWN_VERSION = "unknown"

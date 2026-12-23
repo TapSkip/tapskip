@@ -415,7 +415,9 @@ exactement le format `vX.Y.Z` est ignorée.
 | `mutedByTapSkip` | booléen | `false` | F3, rétablissement après plantage |
 | `statSkipped`, `statMuted`, `statSavedMs` | entier long | 0 | F7 |
 | `markersEtag`, `markersCheckedAt` | texte, long | — | F6 |
-| `updateCheckedAt`, `updateNotifiedTag` | long, texte | — | F8, une notification par version |
+| `updateCheckedAt` | long | — | F8 |
+| `updateLatestTag` | texte | — | F8, bannière |
+| `updateNotifiedTag` | texte | — | F8, une notification par version |
 | `onboardingDone` | booléen | `false` | Tutoriel |
 
 Le service observe le flux DataStore : un changement de réglage s'applique sans redémarrer.
@@ -435,15 +437,23 @@ Le service observe le flux DataStore : un changement de réglage s'applique sans
 
 ### 6.3 Vérification des mises à jour (F8)
 
-- `PeriodicWorkRequest` de 24 h, mêmes contraintes que §2.5.
+- `PeriodicWorkRequest` de 24 h, mêmes contraintes que §2.5, et mêmes règles : pas de nouvelle
+  tentative avant le lendemain, date (`updateCheckedAt`) enregistrée à chaque tentative,
+  redirections non suivies. C'est un travail à part : avec les repères, TapSkip se connecte au
+  plus deux fois par jour.
 - `GET https://api.github.com/repos/TapSkip/tapskip/releases/latest` (l'API exclut d'elle-même les
   brouillons et les préversions), en-têtes `Accept: application/vnd.github+json` et
   `User-Agent: TapSkip/<versionName>`, sans authentification.
-- Seul `tag_name` est lu. L'URL ouverte est construite par l'appli :
+- Seul `tag_name` est lu, et une réponse de plus de 1 Mo est ignorée. L'URL ouverte est
+  construite par l'appli :
   `https://github.com/TapSkip/tapskip/releases/tag/<tag>`, après validation du format du tag.
   L'appli ne suit aucune URL fournie par la réponse.
+- Le dernier tag est enregistré dans `updateLatestTag`. L'écran principal affiche une bannière tant
+  qu'il est supérieur à la version installée, même si les notifications sont refusées.
 - Canal de notification « Mises à jour », importance par défaut ; une seule notification par
-  version.
+  version. Le tag n'est enregistré dans `updateNotifiedTag` que si la notification a pu être
+  envoyée : si l'utilisateur autorise les notifications plus tard, la vérification suivante
+  annonce la version.
 
 ### 6.4 Tutoriel
 

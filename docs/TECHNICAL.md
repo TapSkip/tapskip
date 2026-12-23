@@ -396,7 +396,9 @@ Semver `major.minor.patch` compared numerically. A release tag that does not exa
 | `mutedByTapSkip` | boolean | `false` | F3, restore after a crash |
 | `statSkipped`, `statMuted`, `statSavedMs` | long | 0 | F7 |
 | `markersEtag`, `markersCheckedAt` | string, long | — | F6 |
-| `updateCheckedAt`, `updateNotifiedTag` | long, string | — | F8, one notification per version |
+| `updateCheckedAt` | long | — | F8 |
+| `updateLatestTag` | string | — | F8, banner |
+| `updateNotifiedTag` | string | — | F8, one notification per version |
 | `onboardingDone` | boolean | `false` | Onboarding |
 
 The service observes the DataStore flow: a settings change applies without a restart.
@@ -416,14 +418,20 @@ The service observes the DataStore flow: a settings change applies without a res
 
 ### 6.3 Update check (F8)
 
-- 24 h `PeriodicWorkRequest`, same constraints as §2.5.
+- 24 h `PeriodicWorkRequest`, same constraints as §2.5, and same rules: no retry before the next
+  day, date (`updateCheckedAt`) saved at every attempt, redirects not followed. It is a work of
+  its own: with the markers, TapSkip connects at most twice a day.
 - `GET https://api.github.com/repos/TapSkip/tapskip/releases/latest` (the API itself excludes
   drafts and prereleases), headers `Accept: application/vnd.github+json` and
   `User-Agent: TapSkip/<versionName>`, no authentication.
-- Only `tag_name` is read. The opened URL is built by the app:
+- Only `tag_name` is read, and an answer over 1 MB is ignored. The opened URL is built by the app:
   `https://github.com/TapSkip/tapskip/releases/tag/<tag>`, after validating the tag format. The
   app follows no URL provided by the response.
-- "Updates" notification channel, default importance; a single notification per version.
+- The latest tag is saved in `updateLatestTag`. The main screen shows a banner while it is higher
+  than the installed version, even when the notifications are refused.
+- "Updates" notification channel, default importance; a single notification per version. The tag
+  is saved in `updateNotifiedTag` only if the notification could be sent: when the user allows
+  the notifications later, the next check announces the version.
 
 ### 6.4 Onboarding
 

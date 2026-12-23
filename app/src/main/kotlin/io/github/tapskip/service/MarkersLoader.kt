@@ -6,7 +6,6 @@ import io.github.tapskip.core.markers.Markers
 import io.github.tapskip.core.markers.MarkersParser
 import io.github.tapskip.core.markers.MarkersResult
 import io.github.tapskip.core.markers.MarkersSelector
-import java.io.File
 import java.io.IOException
 import java.io.InputStream
 
@@ -23,14 +22,23 @@ internal class MarkersLoader(
 ) {
     private val context = context.applicationContext
 
+    private val storage = MarkersStorage(context)
+
     /** Returns the active marker set, or `null` when no valid set is available. */
-    fun load(): Markers? =
-        MarkersSelector.select(
-            bundled = read { context.assets.open(FILE_NAME) },
-            downloaded = read { File(context.filesDir, FILE_NAME).inputStream() },
-            appVersionCode = versionCode(context.packageName)?.toInt() ?: 0,
-            youTubeVersionCode = versionCode(YouTubeScreen.PACKAGE),
+    fun load(): ActiveMarkers? {
+        val downloaded = read(storage::open)
+        val active =
+            MarkersSelector.select(
+                bundled = read { context.assets.open(MarkersStorage.FILE_NAME) },
+                downloaded = downloaded,
+                appVersionCode = versionCode(context.packageName)?.toInt() ?: 0,
+                youTubeVersionCode = versionCode(YouTubeScreen.PACKAGE),
+            ) ?: return null
+        return ActiveMarkers(
+            markers = active,
+            downloadedAtMs = if (active === downloaded) storage.downloadedAtMs() else null,
         )
+    }
 
     private fun read(open: () -> InputStream): Markers? =
         try {
@@ -50,8 +58,16 @@ internal class MarkersLoader(
         } catch (e: PackageManager.NameNotFoundException) {
             null
         }
-
-    private companion object {
-        const val FILE_NAME = "markers.json"
-    }
 }
+
+/**
+ * The marker set in use.
+ *
+ * @property markers The markers.
+ * @property downloadedAtMs When they were downloaded, in ms since the epoch, or `null` if they are
+ * the ones bundled in the APK.
+ */
+internal data class ActiveMarkers(
+    val markers: Markers,
+    val downloadedAtMs: Long?,
+)

@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Daily download of the marker file (F6), which the user can turn off. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Asked during the onboarding, for the new version notification (F8); the debug build also
          uses it for the screen capture action. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

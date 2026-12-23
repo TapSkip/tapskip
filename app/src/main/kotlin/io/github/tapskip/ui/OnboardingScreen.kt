@@ -95,6 +95,7 @@ internal fun OnboardingScreen(
                         Paragraph(R.string.onboarding_welcome_text)
                         Paragraph(R.string.onboarding_welcome_reads)
                         Paragraph(R.string.onboarding_welcome_keeps)
+                        Paragraph(R.string.onboarding_welcome_network)
                         Button(onClick = next) { Text(stringResource(R.string.onboarding_next)) }
                     }
 

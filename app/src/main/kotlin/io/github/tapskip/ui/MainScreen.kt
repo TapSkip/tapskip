@@ -38,12 +38,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.tapskip.R
 import io.github.tapskip.core.tap.DelayRange
+import io.github.tapskip.service.ActiveMarkers
+import io.github.tapskip.service.MarkersStorage
 import io.github.tapskip.settings.ScreenSettings
 import io.github.tapskip.settings.SettingsStore
 import io.github.tapskip.settings.Statistics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
 import kotlin.math.roundToLong
 
 private const val REPOSITORY_URL = "https://github.com/TapSkip/tapskip"
@@ -62,7 +66,7 @@ private const val SECONDS_PER_HOUR = 3_600L
  * @param settings Where the settings are read and saved.
  * @param serviceEnabled Whether the service is enabled in the accessibility settings.
  * @param appVersion The version name of TapSkip.
- * @param loadMarkersVersion Returns the version of the marker set in use, or `null`; reads files.
+ * @param loadMarkers Returns the marker set in use, or `null`; reads files.
  * @param onOpenAccessibilitySettings Opens the accessibility settings of the system.
  * @param onOpenLink Opens a web page.
  */
@@ -71,14 +75,16 @@ internal fun MainScreen(
     settings: SettingsStore,
     serviceEnabled: Boolean,
     appVersion: String,
-    loadMarkersVersion: () -> Int?,
+    loadMarkers: () -> ActiveMarkers?,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenLink: (String) -> Unit,
 ) {
     val state by settings.screenSettings.collectAsState(initial = null)
-    var markersVersion by remember { mutableStateOf<Int?>(null) }
+    var markers by remember { mutableStateOf<ActiveMarkers?>(null) }
     LaunchedEffect(Unit) {
-        markersVersion = withContext(Dispatchers.IO) { loadMarkersVersion() }
+        MarkersStorage.changes.collect {
+            markers = withContext(Dispatchers.IO) { loadMarkers() }
+        }
     }
     val scope = rememberCoroutineScope()
 
@@ -109,6 +115,9 @@ internal fun MainScreen(
                 state = current,
                 onMuteChange = { enabled -> scope.launch { settings.setMuteEnabled(enabled) } },
                 onDelayRangeChange = { range -> scope.launch { settings.setDelayRange(range) } },
+                onNetworkChange = { enabled ->
+                    scope.launch { settings.setNetworkEnabled(enabled) }
+                },
             )
             StatisticsCard(
                 statistics = current.statistics,
@@ -116,7 +125,7 @@ internal fun MainScreen(
             )
             AboutCard(
                 appVersion = appVersion,
-                markersVersion = markersVersion,
+                markers = markers,
                 onOpenLink = onOpenLink,
             )
         }
@@ -160,6 +169,7 @@ private fun SettingsCard(
     state: ScreenSettings,
     onMuteChange: (Boolean) -> Unit,
     onDelayRangeChange: (DelayRange) -> Unit,
+    onNetworkChange: (Boolean) -> Unit,
 ) {
     Section(title = stringResource(R.string.settings_title)) {
         SwitchRow(
@@ -199,6 +209,15 @@ private fun SettingsCard(
         )
         Text(
             text = stringResource(R.string.setting_delay_help),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        SwitchRow(
+            label = stringResource(R.string.setting_network),
+            checked = state.networkEnabled,
+            onCheckedChange = onNetworkChange,
+        )
+        Text(
+            text = stringResource(R.string.setting_network_help),
             style = MaterialTheme.typography.bodySmall,
         )
     }
@@ -243,15 +262,22 @@ private fun StatisticsCard(
 @Composable
 private fun AboutCard(
     appVersion: String,
-    markersVersion: Int?,
+    markers: ActiveMarkers?,
     onOpenLink: (String) -> Unit,
 ) {
     Section(title = stringResource(R.string.about_title)) {
         ValueRow(stringResource(R.string.about_app_version), appVersion)
         ValueRow(
             stringResource(R.string.about_markers_version),
-            markersVersion?.toString() ?: stringResource(R.string.about_markers_none),
+            markers?.markers?.markersVersion?.toString()
+                ?: stringResource(R.string.about_markers_none),
         )
+        markers?.downloadedAtMs?.let { timeMs ->
+            ValueRow(
+                stringResource(R.string.about_markers_updated),
+                DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(timeMs)),
+            )
+        }
         TextButton(onClick = { onOpenLink(REPOSITORY_URL) }) {
             Text(stringResource(R.string.about_source_code))
         }

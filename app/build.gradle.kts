@@ -123,9 +123,10 @@ abstract class CheckPermissions : DefaultTask() {
 
 val checkPermissions =
     tasks.register<CheckPermissions>("checkPermissions") {
-        // docs/TECHNICAL.md §6.5, without INTERNET until a feature that needs it exists.
+        // docs/TECHNICAL.md §6.5.
         expected.set(
             setOf(
+                "android.permission.INTERNET",
                 "android.permission.POST_NOTIFICATIONS",
                 "android.permission.ACCESS_NETWORK_STATE",
                 "android.permission.RECEIVE_BOOT_COMPLETED",

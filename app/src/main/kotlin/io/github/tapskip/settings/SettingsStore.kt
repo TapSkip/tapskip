@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.tapskip.core.state.MachineSettings
 import io.github.tapskip.core.tap.DelayRange
@@ -60,6 +61,7 @@ internal class SettingsStore(
                     paused = prefs[PAUSED] ?: false,
                     muteEnabled = prefs[MUTE_ENABLED] ?: true,
                     delayRange = delayRange(prefs),
+                    networkEnabled = prefs[NETWORK_ENABLED] ?: true,
                     statistics =
                         Statistics(
                             skipped = prefs[STAT_SKIPPED] ?: 0L,
@@ -68,6 +70,10 @@ internal class SettingsStore(
                         ),
                 )
             }.distinctUntilChanged()
+
+    /** Whether TapSkip may connect to the Internet, emitted again on every change. */
+    val networkEnabled: Flow<Boolean> =
+        preferences.map { it[NETWORK_ENABLED] ?: true }.distinctUntilChanged()
 
     /** Whether the onboarding was completed, emitted again on every change. */
     val onboardingDone: Flow<Boolean> =
@@ -94,6 +100,27 @@ internal class SettingsStore(
             it[DELAY_MIN_MS] = range.minMs.toInt()
             it[DELAY_MAX_MS] = range.maxMs.toInt()
         }
+    }
+
+    /** Allows or forbids every connection to the Internet. */
+    suspend fun setNetworkEnabled(enabled: Boolean) {
+        dataStore.edit { it[NETWORK_ENABLED] = enabled }
+    }
+
+    /** The `ETag` of the downloaded marker file, or `null`. */
+    suspend fun markersEtag(): String? = preferences.first()[MARKERS_ETAG]
+
+    /** Saves the `ETag` of the downloaded marker file. */
+    suspend fun setMarkersEtag(etag: String?) {
+        dataStore.edit { if (etag == null) it.remove(MARKERS_ETAG) else it[MARKERS_ETAG] = etag }
+    }
+
+    /** When the remote marker file was last checked, in ms since the epoch, or `null`. */
+    suspend fun markersCheckedAt(): Long? = preferences.first()[MARKERS_CHECKED_AT]
+
+    /** Saves when the remote marker file was last checked, in ms since the epoch. */
+    suspend fun setMarkersCheckedAt(timeMs: Long) {
+        dataStore.edit { it[MARKERS_CHECKED_AT] = timeMs }
     }
 
     /** Sets every statistics counter back to zero. */
@@ -143,6 +170,9 @@ internal class SettingsStore(
         val STAT_SKIPPED = longPreferencesKey("statSkipped")
         val STAT_MUTED = longPreferencesKey("statMuted")
         val STAT_SAVED_MS = longPreferencesKey("statSavedMs")
+        val NETWORK_ENABLED = booleanPreferencesKey("networkEnabled")
+        val MARKERS_ETAG = stringPreferencesKey("markersEtag")
+        val MARKERS_CHECKED_AT = longPreferencesKey("markersCheckedAt")
         val ONBOARDING_DONE = booleanPreferencesKey("onboardingDone")
     }
 }
@@ -177,11 +207,13 @@ internal data class Statistics(
  * @property paused Whether the user paused TapSkip.
  * @property muteEnabled Whether ads are muted.
  * @property delayRange Range of the random delay before a tap.
+ * @property networkEnabled Whether TapSkip may connect to the Internet.
  * @property statistics The statistics counters.
  */
 internal data class ScreenSettings(
     val paused: Boolean,
     val muteEnabled: Boolean,
     val delayRange: DelayRange,
+    val networkEnabled: Boolean,
     val statistics: Statistics,
 )

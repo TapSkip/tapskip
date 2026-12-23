@@ -50,8 +50,8 @@ open: you can check what it does.
 - To know whether YouTube is still in the foreground, TapSkip also reads the names of the other
   apps on screen, never their content.
 - TapSkip connects only to GitHub, at most twice a day: once to fetch updated markers, once to
-  check for a new version. These connections reveal your IP address to GitHub. You can turn them off in the
-  settings ("Network connections").
+  check for a new version. These connections reveal your IP address to GitHub. You can turn
+  them off in the settings ("Network connections").
 
 ## Contributing
 

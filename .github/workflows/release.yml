@@ -1,0 +1,94 @@
+name: Release
+
+# Builds and signs the APK of a version, and prepares its GitHub release as a draft: the maintainer
+# publishes it by hand (docs/RELEASING.md).
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Holds the signing secrets, and waits for the approval of the maintainer.
+    environment: release
+    permissions:
+      # Creates the draft release.
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history: the next step looks for the tag in main.
+          fetch-depth: 0
+
+      - name: Check that the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$TAG is not on main."
+            exit 1
+          fi
+
+      # The Gradle build can write to the workspace: the scripts that handle its result and the key
+      # are copied out of its reach first.
+      - name: Set the release scripts aside
+        run: |
+          cp -r scripts/release "$RUNNER_TEMP/scripts"
+          mkdir "$RUNNER_TEMP/release"
+
+      # No cache here, unlike in the check workflow: another workflow could have written to it.
+      - name: Build the build image
+        run: docker compose build
+
+      # Has no access to any secret.
+      - name: Check and build the APK
+        run: >-
+          docker compose run --rm -T
+          build ./gradlew check koverVerify assembleRelease --console=plain
+
+      - name: Check the version of the APK
+        run: |
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/release/"
+          docker run --rm --network none \
+            -v "$RUNNER_TEMP/scripts:/scripts:ro" \
+            -v "$RUNNER_TEMP/release:/release:ro" \
+            tapskip-build \
+            bash /scripts/check-version.sh /release/app-release-unsigned.apk "$TAG"
+
+      - name: Sign the APK
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          docker run --rm --network none \
+            --tmpfs /key -e KEY_DIR=/key \
+            -e SIGNING_KEYSTORE_BASE64 -e SIGNING_KEYSTORE_PASSWORD \
+            -e SIGNING_KEY_ALIAS -e SIGNING_KEY_PASSWORD \
+            -v "$RUNNER_TEMP/scripts:/scripts:ro" \
+            -v "$RUNNER_TEMP/release:/release" \
+            tapskip-build \
+            bash /scripts/sign-apk.sh \
+            /release/app-release-unsigned.apk "/release/TapSkip-${TAG#v}.apk"
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd "$RUNNER_TEMP/release"
+          apk="TapSkip-${TAG#v}.apk"
+          sha256sum "$apk" > "$apk.sha256"
+          cat "$apk.sha256"
+          gh release create "$TAG" "$apk" "$apk.sha256" \
+            --draft --verify-tag --generate-notes --title "TapSkip ${TAG#v}"

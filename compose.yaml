@@ -1,0 +1,19 @@
+services:
+  build:
+    build: .
+    # Fixed name, so that CI can build the image beforehand and compose reuses it.
+    image: tapskip-build
+    working_dir: /workspace
+    environment:
+      # Where the Android Gradle Plugin creates the debug signing key, kept in a volume: every
+      # debug APK is then signed with the same key and installs over the previous one.
+      ANDROID_USER_HOME: /android-user-home
+    volumes:
+      - .:/workspace
+      # CI sets GRADLE_CACHE to a directory, which it can then cache between runs.
+      - ${GRADLE_CACHE:-gradle-cache}:/gradle-home
+      - android-user-home:/android-user-home
+
+volumes:
+  gradle-cache:
+  android-user-home:

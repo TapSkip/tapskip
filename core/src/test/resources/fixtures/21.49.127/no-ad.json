@@ -1,0 +1,1102 @@
+{
+    "youTubeVersion": "21.49.127",
+    "case": "no-ad",
+    "tree": {
+        "className": "android.widget.FrameLayout",
+        "bounds": [
+            0,
+            0,
+            1080,
+            2408
+        ],
+        "visible": true,
+        "enabled": true,
+        "children": [
+            {
+                "viewId": "com.google.android.youtube:id/more_drawer_container",
+                "className": "androidx.drawerlayout.widget.DrawerLayout",
+                "bounds": [
+                    0,
+                    0,
+                    1080,
+                    2408
+                ],
+                "visible": true,
+                "enabled": true,
+                "children": [
+                    {
+                        "viewId": "com.google.android.youtube:id/slim_status_bar_player_container",
+                        "className": "android.widget.FrameLayout",
+                        "bounds": [
+                            0,
+                            0,
+                            1080,
+                            2408
+                        ],
+                        "visible": true,
+                        "enabled": true,
+                        "children": [
+                            {
+                                "viewId": "com.google.android.youtube:id/accessibility_layer_container",
+                                "className": "android.widget.FrameLayout",
+                                "bounds": [
+                                    0,
+                                    0,
+                                    1080,
+                                    2273
+                                ],
+                                "visible": true,
+                                "enabled": true,
+                                "children": [
+                                    {
+                                        "viewId": "com.google.android.youtube:id/next_gen_watch_layout_no_player_fragment_container",
+                                        "className": "android.view.ViewGroup",
+                                        "bounds": [
+                                            0,
+                                            0,
+                                            1080,
+                                            2273
+                                        ],
+                                        "visible": true,
+                                        "enabled": true,
+                                        "children": [
+                                            {
+                                                "viewId": "com.google.android.youtube:id/watch_player",
+                                                "className": "android.widget.FrameLayout",
+                                                "contentDescription": "…",
+                                                "bounds": [
+                                                    0,
+                                                    64,
+                                                    1080,
+                                                    672
+                                                ],
+                                                "visible": true,
+                                                "enabled": true,
+                                                "children": [
+                                                    {
+                                                        "className": "android.view.ViewGroup",
+                                                        "bounds": [
+                                                            0,
+                                                            64,
+                                                            1080,
+                                                            672
+                                                        ],
+                                                        "visible": true,
+                                                        "enabled": true
+                                                    },
+                                                    {
+                                                        "className": "android.view.ViewGroup",
+                                                        "bounds": [
+                                                            0,
+                                                            64,
+                                                            1080,
+                                                            672
+                                                        ],
+                                                        "visible": false,
+                                                        "enabled": true
+                                                    },
+                                                    {
+                                                        "className": "android.view.ViewGroup",
+                                                        "bounds": [
+                                                            0,
+                                                            64,
+                                                            1080,
+                                                            672
+                                                        ],
+                                                        "visible": false,
+                                                        "enabled": true
+                                                    },
+                                                    {
+                                                        "className": "android.view.ViewGroup",
+                                                        "bounds": [
+                                                            0,
+                                                            64,
+                                                            1080,
+                                                            672
+                                                        ],
+                                                        "visible": true,
+                                                        "enabled": true
+                                                    },
+                                                    {
+                                                        "className": "android.view.ViewGroup",
+                                                        "bounds": [
+                                                            0,
+                                                            64,
+                                                            1080,
+                                                            672
+                                                        ],
+                                                        "visible": true,
+                                                        "enabled": true
+                                                    },
+                                                    {
+                                                        "viewId": "com.google.android.youtube:id/watch_while_time_bar_view_overlay",
+                                                        "className": "android.view.ViewGroup",
+                                                        "bounds": [
+                                                            0,
+                                                            64,
+                                                            1080,
+                                                            672
+                                                        ],
+                                                        "visible": true,
+                                                        "enabled": true
+                                                    },
+                                                    {
+                                                        "className": "android.view.ViewGroup",
+                                                        "bounds": [
+                                                            0,
+                                                            64,
+                                                            1080,
+                                                            672
+                                                        ],
+                                                        "visible": true,
+                                                        "enabled": true,
+                                                        "children": [
+                                                            {
+                                                                "className": "android.widget.Button",
+                                                                "bounds": [
+                                                                    23,
+                                                                    87,
+                                                                    659,
+                                                                    194
+                                                                ],
+                                                                "visible": true,
+                                                                "enabled": true,
+                                                                "children": [
+                                                                    {
+                                                                        "className": "android.view.ViewGroup",
+                                                                        "bounds": [
+                                                                            23,
+                                                                            87,
+                                                                            659,
+                                                                            194
+                                                                        ],
+                                                                        "visible": true,
+                                                                        "enabled": true,
+                                                                        "children": [
+                                                                            {
+                                                                                "className": "android.widget.ImageView",
+                                                                                "bounds": [
+                                                                                    45,
+                                                                                    106,
+                                                                                    113,
+                                                                                    174
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "text": "…",
+                                                                                "contentDescription": "…",
+                                                                                "bounds": [
+                                                                                    124,
+                                                                                    118,
+                                                                                    608,
+                                                                                    163
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.widget.ImageView",
+                                                                                "bounds": [
+                                                                                    608,
+                                                                                    115,
+                                                                                    659,
+                                                                                    166
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "viewId": "com.google.android.youtube:id/watch_while_time_bar_view",
+                                                "className": "android.view.ViewGroup",
+                                                "bounds": [
+                                                    0,
+                                                    64,
+                                                    1080,
+                                                    720
+                                                ],
+                                                "visible": true,
+                                                "enabled": true,
+                                                "children": [
+                                                    {
+                                                        "className": "android.widget.SeekBar",
+                                                        "contentDescription": "…",
+                                                        "bounds": [
+                                                            0,
+                                                            619,
+                                                            1080,
+                                                            720
+                                                        ],
+                                                        "visible": true,
+                                                        "enabled": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "viewId": "com.google.android.youtube:id/engagement_panel_wrapper",
+                                                "className": "android.view.ViewGroup",
+                                                "bounds": [
+                                                    0,
+                                                    64,
+                                                    1080,
+                                                    2273
+                                                ],
+                                                "visible": true,
+                                                "enabled": true
+                                            },
+                                            {
+                                                "viewId": "com.google.android.youtube:id/watch_panel",
+                                                "className": "android.view.ViewGroup",
+                                                "bounds": [
+                                                    0,
+                                                    672,
+                                                    1080,
+                                                    2273
+                                                ],
+                                                "visible": true,
+                                                "enabled": true,
+                                                "children": [
+                                                    {
+                                                        "viewId": "com.google.android.youtube:id/watch_list",
+                                                        "className": "android.support.v7.widget.RecyclerView",
+                                                        "bounds": [
+                                                            0,
+                                                            672,
+                                                            1080,
+                                                            2273
+                                                        ],
+                                                        "visible": true,
+                                                        "enabled": true,
+                                                        "children": [
+                                                            {
+                                                                "className": "android.widget.Button",
+                                                                "bounds": [
+                                                                    0,
+                                                                    672,
+                                                                    1080,
+                                                                    865
+                                                                ],
+                                                                "visible": true,
+                                                                "enabled": true,
+                                                                "children": [
+                                                                    {
+                                                                        "className": "android.view.ViewGroup",
+                                                                        "text": "…",
+                                                                        "contentDescription": "…",
+                                                                        "bounds": [
+                                                                            0,
+                                                                            717,
+                                                                            1080,
+                                                                            779
+                                                                        ],
+                                                                        "visible": true,
+                                                                        "enabled": true
+                                                                    },
+                                                                    {
+                                                                        "className": "android.view.ViewGroup",
+                                                                        "bounds": [
+                                                                            11,
+                                                                            687,
+                                                                            1069,
+                                                                            865
+                                                                        ],
+                                                                        "visible": false,
+                                                                        "enabled": true
+                                                                    },
+                                                                    {
+                                                                        "className": "android.widget.Button",
+                                                                        "bounds": [
+                                                                            34,
+                                                                            796,
+                                                                            262,
+                                                                            842
+                                                                        ],
+                                                                        "visible": true,
+                                                                        "enabled": true,
+                                                                        "children": [
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "text": "…",
+                                                                                "contentDescription": "…",
+                                                                                "bounds": [
+                                                                                    34,
+                                                                                    796,
+                                                                                    262,
+                                                                                    842
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    {
+                                                                        "className": "android.view.ViewGroup",
+                                                                        "bounds": [
+                                                                            262,
+                                                                            796,
+                                                                            845,
+                                                                            842
+                                                                        ],
+                                                                        "visible": true,
+                                                                        "enabled": true,
+                                                                        "children": [
+                                                                            {
+                                                                                "className": "android.widget.TextView",
+                                                                                "text": "…",
+                                                                                "bounds": [
+                                                                                    262,
+                                                                                    796,
+                                                                                    466,
+                                                                                    842
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.widget.TextView",
+                                                                                "text": "…",
+                                                                                "bounds": [
+                                                                                    466,
+                                                                                    796,
+                                                                                    627,
+                                                                                    842
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "text": "…",
+                                                                                "contentDescription": "…",
+                                                                                "bounds": [
+                                                                                    627,
+                                                                                    796,
+                                                                                    845,
+                                                                                    842
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "className": "android.view.ViewGroup",
+                                                                "bounds": [
+                                                                    0,
+                                                                    865,
+                                                                    1080,
+                                                                    1000
+                                                                ],
+                                                                "visible": true,
+                                                                "enabled": true,
+                                                                "children": [
+                                                                    {
+                                                                        "className": "android.view.ViewGroup",
+                                                                        "bounds": [
+                                                                            34,
+                                                                            865,
+                                                                            540,
+                                                                            1000
+                                                                        ],
+                                                                        "visible": true,
+                                                                        "enabled": true,
+                                                                        "children": [
+                                                                            {
+                                                                                "className": "android.widget.Button",
+                                                                                "contentDescription": "…",
+                                                                                "bounds": [
+                                                                                    34,
+                                                                                    865,
+                                                                                    124,
+                                                                                    1000
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true,
+                                                                                "children": [
+                                                                                    {
+                                                                                        "className": "android.widget.ImageView",
+                                                                                        "bounds": [
+                                                                                            34,
+                                                                                            887,
+                                                                                            124,
+                                                                                            977
+                                                                                        ],
+                                                                                        "visible": true,
+                                                                                        "enabled": true
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "bounds": [
+                                                                                    147,
+                                                                                    865,
+                                                                                    540,
+                                                                                    1000
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true,
+                                                                                "children": [
+                                                                                    {
+                                                                                        "className": "android.widget.Button",
+                                                                                        "contentDescription": "…",
+                                                                                        "bounds": [
+                                                                                            147,
+                                                                                            888,
+                                                                                            361,
+                                                                                            978
+                                                                                        ],
+                                                                                        "visible": true,
+                                                                                        "enabled": true,
+                                                                                        "children": [
+                                                                                            {
+                                                                                                "className": "android.view.View",
+                                                                                                "bounds": [
+                                                                                                    147,
+                                                                                                    888,
+                                                                                                    361,
+                                                                                                    978
+                                                                                                ],
+                                                                                                "visible": true,
+                                                                                                "enabled": true
+                                                                                            },
+                                                                                            {
+                                                                                                "className": "android.view.ViewGroup",
+                                                                                                "text": "…",
+                                                                                                "contentDescription": "…",
+                                                                                                "bounds": [
+                                                                                                    184,
+                                                                                                    910,
+                                                                                                    324,
+                                                                                                    955
+                                                                                                ],
+                                                                                                "visible": true,
+                                                                                                "enabled": true
+                                                                                            }
+                                                                                        ]
+                                                                                    },
+                                                                                    {
+                                                                                        "className": "android.widget.Button",
+                                                                                        "contentDescription": "…",
+                                                                                        "bounds": [
+                                                                                            384,
+                                                                                            889,
+                                                                                            540,
+                                                                                            979
+                                                                                        ],
+                                                                                        "visible": true,
+                                                                                        "enabled": true,
+                                                                                        "children": [
+                                                                                            {
+                                                                                                "className": "android.widget.ImageView",
+                                                                                                "bounds": [
+                                                                                                    466,
+                                                                                                    908,
+                                                                                                    517,
+                                                                                                    959
+                                                                                                ],
+                                                                                                "visible": true,
+                                                                                                "enabled": true
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    {
+                                                                        "className": "android.view.ViewGroup",
+                                                                        "bounds": [
+                                                                            620,
+                                                                            865,
+                                                                            1080,
+                                                                            1000
+                                                                        ],
+                                                                        "visible": true,
+                                                                        "enabled": true,
+                                                                        "children": [
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "bounds": [
+                                                                                    620,
+                                                                                    865,
+                                                                                    735,
+                                                                                    1000
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true,
+                                                                                "children": [
+                                                                                    {
+                                                                                        "className": "android.view.ViewGroup",
+                                                                                        "bounds": [
+                                                                                            620,
+                                                                                            865,
+                                                                                            735,
+                                                                                            1000
+                                                                                        ],
+                                                                                        "visible": true,
+                                                                                        "enabled": true,
+                                                                                        "children": [
+                                                                                            {
+                                                                                                "className": "android.widget.ToggleButton",
+                                                                                                "contentDescription": "…",
+                                                                                                "bounds": [
+                                                                                                    620,
+                                                                                                    865,
+                                                                                                    735,
+                                                                                                    1000
+                                                                                                ],
+                                                                                                "visible": true,
+                                                                                                "enabled": true
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "bounds": [
+                                                                                    735,
+                                                                                    865,
+                                                                                    850,
+                                                                                    1000
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true,
+                                                                                "children": [
+                                                                                    {
+                                                                                        "className": "android.view.ViewGroup",
+                                                                                        "bounds": [
+                                                                                            735,
+                                                                                            865,
+                                                                                            850,
+                                                                                            1000
+                                                                                        ],
+                                                                                        "visible": true,
+                                                                                        "enabled": true,
+                                                                                        "children": [
+                                                                                            {
+                                                                                                "className": "android.widget.ToggleButton",
+                                                                                                "contentDescription": "…",
+                                                                                                "bounds": [
+                                                                                                    735,
+                                                                                                    865,
+                                                                                                    850,
+                                                                                                    1000
+                                                                                                ],
+                                                                                                "visible": true,
+                                                                                                "enabled": true,
+                                                                                                "children": [
+                                                                                                    {
+                                                                                                        "className": "android.widget.ImageView",
+                                                                                                        "bounds": [
+                                                                                                            758,
+                                                                                                            898,
+                                                                                                            826,
+                                                                                                            966
+                                                                                                        ],
+                                                                                                        "visible": true,
+                                                                                                        "enabled": true
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "bounds": [
+                                                                                    850,
+                                                                                    865,
+                                                                                    965,
+                                                                                    1000
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true,
+                                                                                "children": [
+                                                                                    {
+                                                                                        "className": "android.view.ViewGroup",
+                                                                                        "bounds": [
+                                                                                            850,
+                                                                                            865,
+                                                                                            965,
+                                                                                            1000
+                                                                                        ],
+                                                                                        "visible": true,
+                                                                                        "enabled": true,
+                                                                                        "children": [
+                                                                                            {
+                                                                                                "className": "android.widget.Button",
+                                                                                                "contentDescription": "…",
+                                                                                                "bounds": [
+                                                                                                    850,
+                                                                                                    865,
+                                                                                                    965,
+                                                                                                    1000
+                                                                                                ],
+                                                                                                "visible": true,
+                                                                                                "enabled": true,
+                                                                                                "children": [
+                                                                                                    {
+                                                                                                        "className": "android.widget.ImageView",
+                                                                                                        "bounds": [
+                                                                                                            873,
+                                                                                                            898,
+                                                                                                            941,
+                                                                                                            966
+                                                                                                        ],
+                                                                                                        "visible": true,
+                                                                                                        "enabled": true
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "bounds": [
+                                                                                    965,
+                                                                                    865,
+                                                                                    1080,
+                                                                                    1000
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true,
+                                                                                "children": [
+                                                                                    {
+                                                                                        "className": "android.view.ViewGroup",
+                                                                                        "bounds": [
+                                                                                            965,
+                                                                                            865,
+                                                                                            1080,
+                                                                                            1000
+                                                                                        ],
+                                                                                        "visible": true,
+                                                                                        "enabled": true,
+                                                                                        "children": [
+                                                                                            {
+                                                                                                "className": "android.widget.Button",
+                                                                                                "contentDescription": "…",
+                                                                                                "bounds": [
+                                                                                                    965,
+                                                                                                    865,
+                                                                                                    1080,
+                                                                                                    1000
+                                                                                                ],
+                                                                                                "visible": true,
+                                                                                                "enabled": true,
+                                                                                                "children": [
+                                                                                                    {
+                                                                                                        "className": "android.widget.ImageView",
+                                                                                                        "bounds": [
+                                                                                                            988,
+                                                                                                            898,
+                                                                                                            1056,
+                                                                                                            966
+                                                                                                        ],
+                                                                                                        "visible": true,
+                                                                                                        "enabled": true
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "bounds": [
+                                                                                    965,
+                                                                                    865,
+                                                                                    965,
+                                                                                    1000
+                                                                                ],
+                                                                                "visible": false,
+                                                                                "enabled": true
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "className": "android.view.ViewGroup",
+                                                                "bounds": [
+                                                                    34,
+                                                                    1023,
+                                                                    1046,
+                                                                    1253
+                                                                ],
+                                                                "visible": true,
+                                                                "enabled": true,
+                                                                "children": [
+                                                                    {
+                                                                        "className": "android.view.ViewGroup",
+                                                                        "bounds": [
+                                                                            34,
+                                                                            1023,
+                                                                            1046,
+                                                                            1107
+                                                                        ],
+                                                                        "visible": true,
+                                                                        "enabled": true,
+                                                                        "children": [
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "text": "…",
+                                                                                "contentDescription": "…",
+                                                                                "bounds": [
+                                                                                    68,
+                                                                                    1048,
+                                                                                    325,
+                                                                                    1101
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "text": "…",
+                                                                                "contentDescription": "…",
+                                                                                "bounds": [
+                                                                                    336,
+                                                                                    1058,
+                                                                                    393,
+                                                                                    1098
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "bounds": [
+                                                                                    917,
+                                                                                    1062,
+                                                                                    951,
+                                                                                    1079
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "bounds": [
+                                                                                    917,
+                                                                                    1062,
+                                                                                    951,
+                                                                                    1079
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "bounds": [
+                                                                                    962,
+                                                                                    1062,
+                                                                                    979,
+                                                                                    1079
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.view.ViewGroup",
+                                                                                "bounds": [
+                                                                                    990,
+                                                                                    1062,
+                                                                                    1007,
+                                                                                    1079
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    {
+                                                                        "className": "android.view.ViewGroup",
+                                                                        "bounds": [
+                                                                            34,
+                                                                            1107,
+                                                                            1046,
+                                                                            1242
+                                                                        ],
+                                                                        "visible": true,
+                                                                        "enabled": true,
+                                                                        "children": [
+                                                                            {
+                                                                                "className": "android.support.v7.widget.RecyclerView",
+                                                                                "bounds": [
+                                                                                    34,
+                                                                                    1107,
+                                                                                    1046,
+                                                                                    1242
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true,
+                                                                                "children": [
+                                                                                    {
+                                                                                        "className": "android.view.ViewGroup",
+                                                                                        "bounds": [
+                                                                                            34,
+                                                                                            1107,
+                                                                                            1046,
+                                                                                            1242
+                                                                                        ],
+                                                                                        "visible": true,
+                                                                                        "enabled": true,
+                                                                                        "children": [
+                                                                                            {
+                                                                                                "className": "android.widget.Button",
+                                                                                                "bounds": [
+                                                                                                    34,
+                                                                                                    1107,
+                                                                                                    1046,
+                                                                                                    1242
+                                                                                                ],
+                                                                                                "visible": true,
+                                                                                                "enabled": true,
+                                                                                                "children": [
+                                                                                                    {
+                                                                                                        "className": "android.view.ViewGroup",
+                                                                                                        "bounds": [
+                                                                                                            68,
+                                                                                                            1107,
+                                                                                                            1013,
+                                                                                                            1231
+                                                                                                        ],
+                                                                                                        "visible": false,
+                                                                                                        "enabled": true
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "className": "android.view.ViewGroup",
+                                                                                                        "bounds": [
+                                                                                                            68,
+                                                                                                            1107,
+                                                                                                            1013,
+                                                                                                            1231
+                                                                                                        ],
+                                                                                                        "visible": false,
+                                                                                                        "enabled": true,
+                                                                                                        "children": [
+                                                                                                            {
+                                                                                                                "className": "android.view.ViewGroup",
+                                                                                                                "bounds": [
+                                                                                                                    68,
+                                                                                                                    1107,
+                                                                                                                    1013,
+                                                                                                                    1231
+                                                                                                                ],
+                                                                                                                "visible": false,
+                                                                                                                "enabled": true,
+                                                                                                                "children": [
+                                                                                                                    {
+                                                                                                                        "className": "android.view.ViewGroup",
+                                                                                                                        "text": "…",
+                                                                                                                        "contentDescription": "…",
+                                                                                                                        "bounds": [
+                                                                                                                            68,
+                                                                                                                            1126,
+                                                                                                                            68,
+                                                                                                                            1212
+                                                                                                                        ],
+                                                                                                                        "visible": false,
+                                                                                                                        "enabled": true
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                            }
+                                                                                                        ]
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "className": "android.view.ViewGroup",
+                                                                                                        "bounds": [
+                                                                                                            68,
+                                                                                                            1107,
+                                                                                                            1013,
+                                                                                                            1231
+                                                                                                        ],
+                                                                                                        "visible": false,
+                                                                                                        "enabled": true,
+                                                                                                        "children": [
+                                                                                                            {
+                                                                                                                "className": "android.view.ViewGroup",
+                                                                                                                "bounds": [
+                                                                                                                    68,
+                                                                                                                    1107,
+                                                                                                                    1013,
+                                                                                                                    1231
+                                                                                                                ],
+                                                                                                                "visible": false,
+                                                                                                                "enabled": true,
+                                                                                                                "children": [
+                                                                                                                    {
+                                                                                                                        "className": "android.view.ViewGroup",
+                                                                                                                        "text": "…",
+                                                                                                                        "contentDescription": "…",
+                                                                                                                        "bounds": [
+                                                                                                                            159,
+                                                                                                                            1144,
+                                                                                                                            706,
+                                                                                                                            1195
+                                                                                                                        ],
+                                                                                                                        "visible": false,
+                                                                                                                        "enabled": true
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                            },
+                                                                                                            {
+                                                                                                                "className": "android.view.ViewGroup",
+                                                                                                                "bounds": [
+                                                                                                                    68,
+                                                                                                                    1158,
+                                                                                                                    1013,
+                                                                                                                    1231
+                                                                                                                ],
+                                                                                                                "visible": false,
+                                                                                                                "enabled": true
+                                                                                                            }
+                                                                                                        ]
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "className": "android.view.ViewGroup",
+                                                                                                        "bounds": [
+                                                                                                            68,
+                                                                                                            1107,
+                                                                                                            1013,
+                                                                                                            1231
+                                                                                                        ],
+                                                                                                        "visible": true,
+                                                                                                        "enabled": true,
+                                                                                                        "children": [
+                                                                                                            {
+                                                                                                                "className": "android.view.ViewGroup",
+                                                                                                                "text": "…",
+                                                                                                                "contentDescription": "…",
+                                                                                                                "bounds": [
+                                                                                                                    159,
+                                                                                                                    1144,
+                                                                                                                    706,
+                                                                                                                    1195
+                                                                                                                ],
+                                                                                                                "visible": true,
+                                                                                                                "enabled": true
+                                                                                                            }
+                                                                                                        ]
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "className": "android.view.ViewGroup",
+                                                                "bounds": [
+                                                                    0,
+                                                                    1276,
+                                                                    1080,
+                                                                    1299
+                                                                ],
+                                                                "visible": true,
+                                                                "enabled": true
+                                                            },
+                                                            {
+                                                                "className": "android.view.ViewGroup",
+                                                                "bounds": [
+                                                                    0,
+                                                                    1299,
+                                                                    1080,
+                                                                    2273
+                                                                ],
+                                                                "visible": true,
+                                                                "enabled": true,
+                                                                "children": [
+                                                                    {
+                                                                        "className": "android.widget.Button",
+                                                                        "contentDescription": "…",
+                                                                        "bounds": [
+                                                                            0,
+                                                                            1299,
+                                                                            1080,
+                                                                            2273
+                                                                        ],
+                                                                        "visible": true,
+                                                                        "enabled": true,
+                                                                        "children": [
+                                                                            {
+                                                                                "className": "android.widget.Button",
+                                                                                "contentDescription": "…",
+                                                                                "bounds": [
+                                                                                    34,
+                                                                                    1940,
+                                                                                    135,
+                                                                                    2041
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.widget.Button",
+                                                                                "contentDescription": "…",
+                                                                                "bounds": [
+                                                                                    967,
+                                                                                    1940,
+                                                                                    1035,
+                                                                                    2008
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            },
+                                                                            {
+                                                                                "className": "android.widget.Button",
+                                                                                "contentDescription": "…",
+                                                                                "bounds": [
+                                                                                    34,
+                                                                                    2143,
+                                                                                    1046,
+                                                                                    2256
+                                                                                ],
+                                                                                "visible": true,
+                                                                                "enabled": true
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "expected": {
+        "adActive": false,
+        "skipButton": false
+    }
+}

@@ -12,7 +12,7 @@ code, the [technical design](docs/TECHNICAL.md).
 
 Open an [issue](https://github.com/TapSkip/tapskip/issues) and include:
 
-- TapSkip version (Settings screen) and markers version;
+- TapSkip version and markers version (at the bottom of TapSkip's main screen, "About");
 - YouTube version (Android settings → Apps → YouTube);
 - Android version and phone model;
 - YouTube's language;
@@ -25,7 +25,8 @@ Never paste screenshots or logs that show your account, your history or the vide
 When YouTube changes its interface, TapSkip stops finding the "Skip" button. The fix is usually a
 change to [`markers/markers.json`](markers/markers.json), with no code involved.
 
-1. Install the **debug** build of TapSkip and play an ad on YouTube.
+1. Install the **debug** build of TapSkip and play an ad on YouTube. The setup of the phone and
+   of `adb` is described in [Testing on a phone](docs/DEVICE-TESTING.md).
 2. Capture the screen with the debug notification action. Texts that are not known markers are
    replaced on the phone before anything is saved.
 3. Retrieve the capture:
@@ -128,8 +129,9 @@ request. If you do not speak French, say so in the pull request and the maintain
 
 ## Releases
 
-The maintainer merges `dev` into `main`, writes the release notes from the commits and creates
-the `vX.Y.Z` tag. CI then builds, signs and publishes the APK.
+The maintainer merges `dev` into `main` and creates the `vX.Y.Z` tag. CI then builds and signs the
+APK, and prepares the release as a draft. The maintainer completes the release notes and publishes
+it. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License
 

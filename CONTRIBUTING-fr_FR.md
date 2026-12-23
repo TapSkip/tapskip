@@ -13,7 +13,7 @@ code, la [conception technique](docs/TECHNICAL-fr_FR.md).
 
 Ouvrez une [issue](https://github.com/TapSkip/tapskip/issues), en anglais si possible, avec :
 
-- la version de TapSkip (écran Réglages) et celle des repères ;
+- la version de TapSkip et celle des repères (« À propos », en bas de l'écran principal) ;
 - la version de YouTube (Paramètres Android → Applications → YouTube) ;
 - la version d'Android et le modèle du téléphone ;
 - la langue de YouTube ;
@@ -28,7 +28,8 @@ Quand YouTube change son interface, TapSkip ne trouve plus le bouton « Ignorer 
 est en général une modification de [`markers/markers.json`](markers/markers.json), sans toucher au
 code.
 
-1. Installez la version **debug** de TapSkip et lancez une publicité sur YouTube.
+1. Installez la version **debug** de TapSkip et lancez une publicité sur YouTube. La préparation
+   du téléphone et d'`adb` est décrite dans [Tester sur un téléphone](docs/DEVICE-TESTING-fr_FR.md).
 2. Capturez l'écran avec l'action de la notification de debug. Les textes qui ne sont pas des
    repères connus sont remplacés sur le téléphone avant tout enregistrement.
 3. Récupérez la capture :
@@ -138,8 +139,9 @@ mainteneur traduira.
 
 ## Releases
 
-Le mainteneur fusionne `dev` dans `main`, rédige les notes de version à partir des commits et crée
-le tag `vX.Y.Z`. La CI compile, signe et publie alors l'APK.
+Le mainteneur fusionne `dev` dans `main` et crée le tag `vX.Y.Z`. La CI compile et signe alors
+l'APK, et prépare la release en brouillon. Le mainteneur complète les notes de version et la publie.
+Voir [docs/RELEASING-fr_FR.md](docs/RELEASING-fr_FR.md).
 
 ## Licence
 

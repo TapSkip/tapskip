@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_description">Appuie sur le bouton « Ignorer » des publicités dans l\'appli YouTube et coupe le son des publicités. TapSkip lit uniquement le contenu de l\'écran de YouTube, et le nom des autres applis affichées. Il ne garde rien de ce qu\'il lit.</string>
+
+    <string name="status_title">État</string>
+    <string name="status_active">Actif : les publicités sont passées et coupées dans YouTube.</string>
+    <string name="status_paused">En pause : TapSkip ne fait rien jusqu\'à sa reprise.</string>
+    <string name="status_disabled">Désactivé dans les paramètres d\'accessibilité.</string>
+    <string name="status_disabled_help">Activez TapSkip dans les paramètres d\'accessibilité pour qu\'il puisse trouver le bouton « Ignorer ».</string>
+    <string name="status_open_accessibility_settings">Ouvrir les paramètres d\'accessibilité</string>
+
+    <string name="settings_title">Réglages</string>
+    <string name="setting_pause">Mettre TapSkip en pause</string>
+    <string name="setting_mute">Couper le son des publicités</string>
+    <string name="setting_delay">Délai avant l\'appui</string>
+    <string name="setting_delay_value">%1$.1f s à %2$.1f s</string>
+    <string name="setting_delay_help">Chaque appui attend un délai tiré au hasard dans cette plage, plus souvent court que long, comme le ferait une personne.</string>
+    <string name="setting_network">Connexions réseau</string>
+    <string name="setting_network_help">Une fois par jour, TapSkip récupère les repères à jour et cherche une nouvelle version sur GitHub, qui voit alors votre adresse IP. Si ce réglage est désactivé, TapSkip ne se connecte jamais à Internet.</string>
+    <string name="setting_update_notifications">M\'avertir des nouvelles versions</string>
+
+    <string name="update_channel_name">Mises à jour</string>
+    <string name="update_title">TapSkip %1$s est disponible</string>
+    <string name="update_notification_text">Touchez pour ouvrir sa page sur GitHub.</string>
+    <string name="update_banner_text">Téléchargez-la depuis sa page sur GitHub : TapSkip n\'installe jamais rien lui-même.</string>
+    <string name="update_open">Ouvrir la page</string>
+
+    <string name="statistics_title">Statistiques</string>
+    <string name="statistics_skipped">Publicités passées</string>
+    <string name="statistics_muted">Publicités passées en silence</string>
+    <string name="statistics_saved">Temps gagné</string>
+    <string name="statistics_reset">Réinitialiser</string>
+    <string name="statistics_reset_title">Réinitialiser les statistiques ?</string>
+    <string name="statistics_reset_message">Tous les compteurs repartent à zéro. Impossible d\'annuler.</string>
+    <string name="statistics_reset_confirm">Réinitialiser</string>
+    <string name="cancel">Annuler</string>
+
+    <string name="about_title">À propos</string>
+    <string name="about_app_version">Version de TapSkip</string>
+    <string name="about_markers_version">Version des repères</string>
+    <string name="about_markers_updated">Repères mis à jour le</string>
+    <string name="about_markers_none">Aucun</string>
+    <string name="about_source_code">Code source</string>
+    <string name="about_report_issue">Signaler un problème</string>
+    <string name="about_license">Licence (GPLv3)</string>
+
+    <string name="tile_active">Actif</string>
+    <string name="tile_paused">En pause</string>
+    <string name="tile_disabled">Désactivé, touchez pour corriger</string>
+
+    <string name="onboarding_step">Étape %1$d sur %2$d</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_back">Retour</string>
+    <string name="onboarding_retry">Réessayer</string>
+    <string name="onboarding_later">Plus tard</string>
+    <string name="onboarding_welcome_title">Bienvenue dans TapSkip</string>
+    <string name="onboarding_welcome_text">TapSkip appuie pour vous sur le bouton « Ignorer » des publicités YouTube, après un court délai aléatoire, et coupe le son des publicités jusqu\'à la reprise de la vidéo.</string>
+    <string name="onboarding_welcome_reads">Pour cela, il lit le contenu de l\'écran de YouTube, et le nom des autres applis affichées pour savoir si YouTube est toujours au premier plan. Il ne lit jamais le contenu des autres applis.</string>
+    <string name="onboarding_welcome_keeps">TapSkip ne garde rien de ce qu\'il lit : ni titre de vidéo, ni chaîne, ni texte. Seuls les compteurs de publicités passées et coupées restent sur votre téléphone.</string>
+    <string name="onboarding_welcome_network">TapSkip se connecte uniquement à GitHub, une fois par jour, pour chercher une nouvelle version et récupérer les repères à jour : ce qu\'il cherche sur l\'écran de YouTube. GitHub voit alors votre adresse IP. Vous pouvez désactiver ces connexions dans les réglages.</string>
+    <string name="onboarding_restricted_title">Autoriser les paramètres restreints</string>
+    <string name="onboarding_restricted_text">Android bloque les services d\'accessibilité des applis installées depuis un fichier. Si l\'interrupteur de TapSkip est grisé à l\'étape suivante, autorisez-les d\'abord.</string>
+    <string name="onboarding_restricted_how">Sur l\'écran Infos sur l\'appli : touchez le menu ⋮ en haut, puis « Autoriser les paramètres restreints », et confirmez. Si le menu n\'a pas cette entrée, il n\'y a rien à faire.</string>
+    <string name="onboarding_restricted_open">Ouvrir Infos sur l\'appli</string>
+    <string name="onboarding_accessibility_title">Activer le service TapSkip</string>
+    <string name="onboarding_accessibility_text">Dans les paramètres d\'accessibilité, ouvrez TapSkip (parfois sous « Applications installées »), activez-le et acceptez l\'avertissement.</string>
+    <string name="onboarding_accessibility_open">Ouvrir les paramètres d\'accessibilité</string>
+    <string name="onboarding_accessibility_done">Le service TapSkip est activé.</string>
+    <string name="onboarding_accessibility_failed">Le service TapSkip est toujours désactivé. Si son interrupteur est grisé, revenez une étape en arrière pour autoriser les paramètres restreints.</string>
+    <string name="onboarding_notifications_title">Notifications</string>
+    <string name="onboarding_notifications_text">TapSkip n\'utilise les notifications que pour annoncer une nouvelle version. TapSkip fonctionne de la même façon sans elles.</string>
+    <string name="onboarding_notifications_allow">Autoriser les notifications</string>
+    <string name="onboarding_notifications_skip">Pas maintenant</string>
+    <string name="onboarding_notifications_done">Les notifications sont autorisées.</string>
+    <string name="onboarding_done_title">Tout est prêt</string>
+    <string name="onboarding_done_text">Regardez YouTube comme d\'habitude : TapSkip s\'occupe des publicités. Vous pouvez le mettre en pause depuis cette appli ou depuis une tuile des réglages rapides.</string>
+    <string name="onboarding_finish">Commencer</string>
+    <string name="onboarding_not_done_title">Presque fini</string>
+    <string name="onboarding_not_done_text">Le service TapSkip est désactivé : les publicités ne seront pas passées. Vous pouvez l\'activer maintenant, ou plus tard depuis l\'écran principal de l\'appli.</string>
+    <string name="onboarding_finish_anyway">Terminer quand même</string>
+
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes_seconds">%1$d min %2$d s</string>
+    <string name="duration_seconds">%1$d s</string>
+</resources>

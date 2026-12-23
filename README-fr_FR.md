@@ -6,7 +6,9 @@ TapSkip touche automatiquement le bouton « Ignorer » des publicités dans l'ap
 officielle pour Android, et coupe le son des publicités pendant qu'elles passent. Vous gardez
 l'application officielle, votre compte Google et ses mises à jour.
 
-> **Statut :** en développement. Aucune version n'a encore été publiée.
+> **Statut :** premières versions. TapSkip n'a encore été testé que sur peu de versions de YouTube
+> et de téléphones : si quelque chose ne marche pas,
+> [signalez-le](https://github.com/TapSkip/tapskip/issues).
 
 ## Ce que fait TapSkip
 
@@ -51,9 +53,9 @@ code source est ouvert : vous pouvez vérifier ce qu'il fait.
   (publicités ignorées, temps gagné) sont enregistrés, sur votre téléphone.
 - Pour savoir si YouTube est encore au premier plan, TapSkip lit aussi le nom des autres applis
   affichées, jamais leur contenu.
-- TapSkip ne se connecte qu'à GitHub, au plus une fois par jour, pour récupérer les repères à jour
-  et vérifier s'il existe une nouvelle version. Ces connexions révèlent votre adresse IP à GitHub.
-  Vous pouvez les désactiver dans les réglages (« Connexions réseau »).
+- TapSkip ne se connecte qu'à GitHub, au plus deux fois par jour : une fois pour récupérer les
+  repères à jour, une fois pour vérifier s'il existe une nouvelle version. Ces connexions révèlent
+  votre adresse IP à GitHub. Vous pouvez les désactiver dans les réglages (« Connexions réseau »).
 
 ## Contribuer
 

@@ -550,15 +550,23 @@ separate job.
 
 ### 8.3 Releases
 
-Triggered by a `vX.Y.Z` tag:
+Triggered by a `vX.Y.Z` tag, after the maintainer approves the run:
 
-1. check that the tag matches `versionName`;
-2. `./gradlew assembleRelease`;
-3. signing: the key is decoded from the `SIGNING_KEYSTORE_BASE64` secret into a temporary file,
-   with `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`; the file is
-   deleted at the end of the job;
-4. `apksigner verify`;
-5. GitHub release with the APK, its SHA-256 checksum and the release notes.
+1. check that the tag is on `main`;
+2. `./gradlew check koverVerify assembleRelease`, without any secret;
+3. check that the package and the version read from the APK match the tag;
+4. signing with `apksigner`, in a container of its own, without network, after the Gradle build:
+   the key is decoded from the `SIGNING_KEYSTORE_BASE64` secret in memory only (tmpfs), with
+   `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`. No plugin or library
+   can read it, and it disappears with the container;
+5. `apksigner verify`;
+6. **draft** GitHub release with the APK, its SHA-256 checksum and generated release notes. The
+   maintainer rewrites the notes, tests the APK and publishes it by hand: until then, the update
+   check (§6.3) does not see it.
+
+The four secrets belong to a `release` GitHub environment, limited to `v*` tags: a workflow run from
+a branch cannot read them. No cache is used, since another workflow could have written to it. The
+scripts are in `scripts/release/`, and the steps for the maintainer in [RELEASING.md](RELEASING.md).
 
 ## 9. Proposed dependencies
 

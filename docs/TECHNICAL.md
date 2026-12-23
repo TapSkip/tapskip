@@ -159,8 +159,8 @@ This is not a permission.
 ### 2.5 Download (F6)
 
 - 24 h `PeriodicWorkRequest`, `NetworkType.CONNECTED` constraint, unique name, `KEEP` policy.
-  Scheduled when the service starts and when the main screen opens, so never before the user has
-  seen the first onboarding step.
+  Scheduled when the service starts and when the main screen opens, that is after
+  the onboarding.
 - `HttpURLConnection`, HTTPS only, 10 s connect and read timeouts, `If-None-Match` header with
   the previous ETag: a `304` response costs almost nothing. The ETag is sent only if the
   downloaded file still exists: otherwise a `304` would leave nothing to use.

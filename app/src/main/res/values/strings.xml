@@ -18,7 +18,14 @@
     <string name="setting_delay_value">%1$.1f s to %2$.1f s</string>
     <string name="setting_delay_help">Each tap waits a random delay within this range, shorter more often than longer, like a person would.</string>
     <string name="setting_network">Network connections</string>
-    <string name="setting_network_help">Once a day, TapSkip fetches updated markers from GitHub, which then sees your IP address. When off, TapSkip never connects to the Internet.</string>
+    <string name="setting_network_help">Once a day, TapSkip fetches updated markers and looks for a new version on GitHub, which then sees your IP address. When off, TapSkip never connects to the Internet.</string>
+    <string name="setting_update_notifications">Notify me of new versions</string>
+
+    <string name="update_channel_name">Updates</string>
+    <string name="update_title">TapSkip %1$s is available</string>
+    <string name="update_notification_text">Tap to open its page on GitHub.</string>
+    <string name="update_banner_text">Download it from its page on GitHub: TapSkip never installs anything by itself.</string>
+    <string name="update_open">Open the page</string>
 
     <string name="statistics_title">Statistics</string>
     <string name="statistics_skipped">Ads skipped</string>
@@ -53,7 +60,7 @@
     <string name="onboarding_welcome_text">TapSkip taps the \"Skip\" button of YouTube ads for you, after a short random delay, and mutes the ads until the video resumes.</string>
     <string name="onboarding_welcome_reads">To do this, it reads the content of the YouTube screen, and the names of the other apps on screen to know whether YouTube is still in front. It never reads the content of other apps.</string>
     <string name="onboarding_welcome_keeps">TapSkip keeps nothing of what it reads: no video title, no channel, no text. Only the counters of skipped and muted ads stay on your phone.</string>
-    <string name="onboarding_welcome_network">TapSkip connects only to GitHub, once a day, to fetch updated markers: what it looks for on the YouTube screen. GitHub then sees your IP address. You can turn this off in the settings.</string>
+    <string name="onboarding_welcome_network">TapSkip connects only to GitHub, once a day, to look for a new version and fetch updated markers: what it looks for on the YouTube screen. GitHub then sees your IP address. You can turn this off in the settings.</string>
     <string name="onboarding_restricted_title">Allow restricted settings</string>
     <string name="onboarding_restricted_text">Android blocks accessibility services for apps installed from a file. If the TapSkip switch is greyed out in the next step, allow them first.</string>
     <string name="onboarding_restricted_how">On the App info screen: tap the ⋮ menu at the top, then \"Allow restricted settings\", and confirm. If the menu has no such entry, there is nothing to do.</string>

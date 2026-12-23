@@ -37,7 +37,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.tapskip.R
+import io.github.tapskip.core.LatestRelease
+import io.github.tapskip.core.SemanticVersion
 import io.github.tapskip.core.tap.DelayRange
+import io.github.tapskip.network.UpdateNotification
 import io.github.tapskip.service.ActiveMarkers
 import io.github.tapskip.service.MarkersStorage
 import io.github.tapskip.settings.ScreenSettings
@@ -105,6 +108,9 @@ internal fun MainScreen(
             )
             // Nothing to show until the settings are read: it takes a few milliseconds.
             val current = state ?: return@Column
+            LatestRelease.newerThan(appVersion, current.updateLatestTag)?.let { version ->
+                UpdateCard(version = version, onOpenLink = onOpenLink)
+            }
             StatusCard(
                 serviceEnabled = serviceEnabled,
                 paused = current.paused,
@@ -118,6 +124,9 @@ internal fun MainScreen(
                 onNetworkChange = { enabled ->
                     scope.launch { settings.setNetworkEnabled(enabled) }
                 },
+                onUpdateNotificationsChange = { enabled ->
+                    scope.launch { settings.setUpdateNotifications(enabled) }
+                },
             )
             StatisticsCard(
                 statistics = current.statistics,
@@ -128,6 +137,22 @@ internal fun MainScreen(
                 markers = markers,
                 onOpenLink = onOpenLink,
             )
+        }
+    }
+}
+
+@Composable
+private fun UpdateCard(
+    version: SemanticVersion,
+    onOpenLink: (String) -> Unit,
+) {
+    Section(title = stringResource(R.string.update_title, version.toString())) {
+        Text(
+            text = stringResource(R.string.update_banner_text),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Button(onClick = { onOpenLink(UpdateNotification.releaseUrl(version)) }) {
+            Text(stringResource(R.string.update_open))
         }
     }
 }
@@ -170,6 +195,7 @@ private fun SettingsCard(
     onMuteChange: (Boolean) -> Unit,
     onDelayRangeChange: (DelayRange) -> Unit,
     onNetworkChange: (Boolean) -> Unit,
+    onUpdateNotificationsChange: (Boolean) -> Unit,
 ) {
     Section(title = stringResource(R.string.settings_title)) {
         SwitchRow(
@@ -219,6 +245,13 @@ private fun SettingsCard(
         Text(
             text = stringResource(R.string.setting_network_help),
             style = MaterialTheme.typography.bodySmall,
+        )
+        SwitchRow(
+            label = stringResource(R.string.setting_update_notifications),
+            checked = state.updateNotifications,
+            onCheckedChange = onUpdateNotificationsChange,
+            // Without the network, no new version is ever found.
+            enabled = state.networkEnabled,
         )
     }
 }
@@ -316,12 +349,18 @@ private fun SwitchRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+                .toggleable(
+                    value = checked,
+                    enabled = enabled,
+                    role = Role.Switch,
+                    onValueChange = onCheckedChange,
+                ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -329,7 +368,7 @@ private fun SwitchRow(
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
         )
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

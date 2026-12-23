@@ -16,7 +16,14 @@
     <string name="setting_delay_value">%1$.1f s à %2$.1f s</string>
     <string name="setting_delay_help">Chaque appui attend un délai tiré au hasard dans cette plage, plus souvent court que long, comme le ferait une personne.</string>
     <string name="setting_network">Connexions réseau</string>
-    <string name="setting_network_help">Une fois par jour, TapSkip récupère les repères à jour sur GitHub, qui voit alors votre adresse IP. Si ce réglage est désactivé, TapSkip ne se connecte jamais à Internet.</string>
+    <string name="setting_network_help">Une fois par jour, TapSkip récupère les repères à jour et cherche une nouvelle version sur GitHub, qui voit alors votre adresse IP. Si ce réglage est désactivé, TapSkip ne se connecte jamais à Internet.</string>
+    <string name="setting_update_notifications">M\'avertir des nouvelles versions</string>
+
+    <string name="update_channel_name">Mises à jour</string>
+    <string name="update_title">TapSkip %1$s est disponible</string>
+    <string name="update_notification_text">Touchez pour ouvrir sa page sur GitHub.</string>
+    <string name="update_banner_text">Téléchargez-la depuis sa page sur GitHub : TapSkip n\'installe jamais rien lui-même.</string>
+    <string name="update_open">Ouvrir la page</string>
 
     <string name="statistics_title">Statistiques</string>
     <string name="statistics_skipped">Publicités passées</string>
@@ -50,7 +57,7 @@
     <string name="onboarding_welcome_text">TapSkip appuie pour vous sur le bouton « Ignorer » des publicités YouTube, après un court délai aléatoire, et coupe le son des publicités jusqu\'à la reprise de la vidéo.</string>
     <string name="onboarding_welcome_reads">Pour cela, il lit le contenu de l\'écran de YouTube, et le nom des autres applis affichées pour savoir si YouTube est toujours au premier plan. Il ne lit jamais le contenu des autres applis.</string>
     <string name="onboarding_welcome_keeps">TapSkip ne garde rien de ce qu\'il lit : ni titre de vidéo, ni chaîne, ni texte. Seuls les compteurs de publicités passées et coupées restent sur votre téléphone.</string>
-    <string name="onboarding_welcome_network">TapSkip se connecte uniquement à GitHub, une fois par jour, pour récupérer les repères à jour : ce qu\'il cherche sur l\'écran de YouTube. GitHub voit alors votre adresse IP. Vous pouvez désactiver ces connexions dans les réglages.</string>
+    <string name="onboarding_welcome_network">TapSkip se connecte uniquement à GitHub, une fois par jour, pour chercher une nouvelle version et récupérer les repères à jour : ce qu\'il cherche sur l\'écran de YouTube. GitHub voit alors votre adresse IP. Vous pouvez désactiver ces connexions dans les réglages.</string>
     <string name="onboarding_restricted_title">Autoriser les paramètres restreints</string>
     <string name="onboarding_restricted_text">Android bloque les services d\'accessibilité des applis installées depuis un fichier. Si l\'interrupteur de TapSkip est grisé à l\'étape suivante, autorisez-les d\'abord.</string>
     <string name="onboarding_restricted_how">Sur l\'écran Infos sur l\'appli : touchez le menu ⋮ en haut, puis « Autoriser les paramètres restreints », et confirmez. Si le menu n\'a pas cette entrée, il n\'y a rien à faire.</string>

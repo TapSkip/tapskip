@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit
 /** Schedules the daily connections of TapSkip, all controlled by the network setting (F4). */
 internal object DailyWork {
     private const val MARKERS = "markers"
+    private const val UPDATE = "update"
 
     /** Keeps the daily checks scheduled while the network setting is on, cancels them otherwise. */
     suspend fun followSetting(context: Context) {
@@ -22,8 +23,10 @@ internal object DailyWork {
         settings.networkEnabled.collect { enabled ->
             if (enabled) {
                 workManager.schedule<MarkersWorker>(MARKERS, settings.markersCheckedAt())
+                workManager.schedule<UpdateWorker>(UPDATE, settings.updateCheckedAt())
             } else {
                 workManager.cancelUniqueWork(MARKERS)
+                workManager.cancelUniqueWork(UPDATE)
             }
         }
     }

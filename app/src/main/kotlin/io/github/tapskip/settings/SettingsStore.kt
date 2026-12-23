@@ -62,6 +62,8 @@ internal class SettingsStore(
                     muteEnabled = prefs[MUTE_ENABLED] ?: true,
                     delayRange = delayRange(prefs),
                     networkEnabled = prefs[NETWORK_ENABLED] ?: true,
+                    updateNotifications = prefs[UPDATE_NOTIFICATIONS] ?: true,
+                    updateLatestTag = prefs[UPDATE_LATEST_TAG],
                     statistics =
                         Statistics(
                             skipped = prefs[STAT_SKIPPED] ?: 0L,
@@ -123,6 +125,35 @@ internal class SettingsStore(
         dataStore.edit { it[MARKERS_CHECKED_AT] = timeMs }
     }
 
+    /** Whether a new version is announced by a notification. */
+    suspend fun updateNotifications(): Boolean = preferences.first()[UPDATE_NOTIFICATIONS] ?: true
+
+    /** Turns the notification of new versions on or off. */
+    suspend fun setUpdateNotifications(enabled: Boolean) {
+        dataStore.edit { it[UPDATE_NOTIFICATIONS] = enabled }
+    }
+
+    /** When the latest release was last checked, in ms since the epoch, or `null`. */
+    suspend fun updateCheckedAt(): Long? = preferences.first()[UPDATE_CHECKED_AT]
+
+    /** Saves when the latest release was last checked, in ms since the epoch. */
+    suspend fun setUpdateCheckedAt(timeMs: Long) {
+        dataStore.edit { it[UPDATE_CHECKED_AT] = timeMs }
+    }
+
+    /** Saves the tag of the latest known release. */
+    suspend fun setUpdateLatestTag(tag: String) {
+        dataStore.edit { it[UPDATE_LATEST_TAG] = tag }
+    }
+
+    /** The tag of the last release announced by a notification, or `null`. */
+    suspend fun updateNotifiedTag(): String? = preferences.first()[UPDATE_NOTIFIED_TAG]
+
+    /** Saves the tag of the last release announced by a notification. */
+    suspend fun setUpdateNotifiedTag(tag: String) {
+        dataStore.edit { it[UPDATE_NOTIFIED_TAG] = tag }
+    }
+
     /** Sets every statistics counter back to zero. */
     suspend fun resetStatistics() {
         dataStore.edit {
@@ -173,6 +204,10 @@ internal class SettingsStore(
         val NETWORK_ENABLED = booleanPreferencesKey("networkEnabled")
         val MARKERS_ETAG = stringPreferencesKey("markersEtag")
         val MARKERS_CHECKED_AT = longPreferencesKey("markersCheckedAt")
+        val UPDATE_NOTIFICATIONS = booleanPreferencesKey("updateNotifications")
+        val UPDATE_CHECKED_AT = longPreferencesKey("updateCheckedAt")
+        val UPDATE_LATEST_TAG = stringPreferencesKey("updateLatestTag")
+        val UPDATE_NOTIFIED_TAG = stringPreferencesKey("updateNotifiedTag")
         val ONBOARDING_DONE = booleanPreferencesKey("onboardingDone")
     }
 }
@@ -208,6 +243,8 @@ internal data class Statistics(
  * @property muteEnabled Whether ads are muted.
  * @property delayRange Range of the random delay before a tap.
  * @property networkEnabled Whether TapSkip may connect to the Internet.
+ * @property updateNotifications Whether a new version is announced by a notification.
+ * @property updateLatestTag The tag of the latest known release, or `null`.
  * @property statistics The statistics counters.
  */
 internal data class ScreenSettings(
@@ -215,5 +252,7 @@ internal data class ScreenSettings(
     val muteEnabled: Boolean,
     val delayRange: DelayRange,
     val networkEnabled: Boolean,
+    val updateNotifications: Boolean,
+    val updateLatestTag: String?,
     val statistics: Statistics,
 )

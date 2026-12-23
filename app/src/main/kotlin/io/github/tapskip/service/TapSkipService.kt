@@ -36,7 +36,7 @@ class TapSkipService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        session?.engine?.onEvent()
+        session?.onEvent()
     }
 
     override fun onInterrupt() = Unit
@@ -105,6 +105,11 @@ class TapSkipService : AccessibilityService() {
                 }
             debugTools.start()
             PauseTileService.requestUpdate(this@TapSkipService)
+        }
+
+        fun onEvent() {
+            engine.onEvent()
+            debugTools.onEvent()
         }
 
         fun stop() {

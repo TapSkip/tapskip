@@ -5,9 +5,6 @@ import java.net.HttpURLConnection
 
 /** The rules of the daily download of the marker file (F6), without the network itself. */
 public object RemoteMarkers {
-    /** Time between two checks of the remote file, in ms: 24 hours. */
-    public const val CHECK_INTERVAL_MS: Long = 24 * 60 * 60 * 1_000L
-
     /**
      * Reads the answer of the server.
      *
@@ -32,22 +29,6 @@ public object RemoteMarkers {
             HttpURLConnection.HTTP_NOT_MODIFIED -> RemoteMarkersResult.NotModified
             else -> RemoteMarkersResult.Rejected("HTTP status $status")
         }
-
-    /**
-     * Returns how long to wait before the next check, in ms, so that turning the network
-     * connections off and on again does not connect more than once a day.
-     *
-     * @param lastCheckAtMs Time of the last check, or `null` if there was none.
-     * @param nowMs The current time, on the same clock.
-     */
-    public fun nextCheckDelayMs(
-        lastCheckAtMs: Long?,
-        nowMs: Long,
-    ): Long {
-        if (lastCheckAtMs == null) return 0
-        // The clock may have been set back since the last check: never wait more than a day.
-        return (lastCheckAtMs + CHECK_INTERVAL_MS - nowMs).coerceIn(0, CHECK_INTERVAL_MS)
-    }
 }
 
 /** What to do after a check of the remote marker file. */

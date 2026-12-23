@@ -13,7 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.net.toUri
-import io.github.tapskip.network.MarkersWorker
+import io.github.tapskip.network.DailyWork
 import io.github.tapskip.service.MarkersLoader
 import io.github.tapskip.service.ServiceStatus
 import io.github.tapskip.settings.SettingsStore
@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
                         )
                     true -> {
                         // Also while the service is off; not before the onboarding has said it.
-                        LaunchedEffect(Unit) { MarkersWorker.followSetting(this@MainActivity) }
+                        LaunchedEffect(Unit) { DailyWork.followSetting(this@MainActivity) }
                         MainScreen(
                             settings = settings,
                             serviceEnabled = serviceEnabled.value,
